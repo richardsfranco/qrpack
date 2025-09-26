@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Plus, Trash2, Save, QrCode } from 'lucide-react';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { MultiLanguageInput } from '@/components/product/MultiLanguageInput';
+import { MultiLanguageImageUpload } from '@/components/product/MultiLanguageImageUpload';
 import { ImageUpload } from '@/components/product/ImageUpload';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -25,6 +26,7 @@ export default function ProductForm() {
     name: emptyLocalizedText,
     category: '',
     netWeight: emptyLocalizedText,
+    nutritionalInfo: emptyLocalizedText,
     ingredients: emptyLocalizedText,
     allergens: emptyLocalizedText,
     warningText: emptyLocalizedText,
@@ -165,9 +167,9 @@ export default function ProductForm() {
                   required
                 />
                 
-                <ImageUpload
+                <MultiLanguageImageUpload
                   label={t('nutritionalInfo')}
-                  value={formData.nutritionalInfo}
+                  value={formData.nutritionalInfo!}
                   onChange={(value) => setFormData({ ...formData, nutritionalInfo: value })}
                 />
                 

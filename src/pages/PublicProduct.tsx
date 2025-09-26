@@ -38,7 +38,11 @@ export default function PublicProduct() {
       en: '200g',
       es: '200g'
     },
-    nutritionalInfo: '/api/placeholder/400/300',
+    nutritionalInfo: {
+      pt: '/api/placeholder/400/300',
+      en: '/api/placeholder/400/300',
+      es: '/api/placeholder/400/300'
+    },
     ingredients: {
       pt: 'Farinha de trigo integral, açúcar mascavo, óleo de coco, ovos, fermento, sal',
       en: 'Whole wheat flour, brown sugar, coconut oil, eggs, baking powder, salt',
@@ -220,13 +224,13 @@ export default function PublicProduct() {
                 <p className="text-muted-foreground">{product.warningText[currentLang]}</p>
               </div>
               
-              {product.nutritionalInfo && (
+              {product.nutritionalInfo && product.nutritionalInfo[currentLang] && (
                 <>
                   <Separator />
                   <div>
                     <h3 className="font-medium mb-2">{t('nutritionalInfo')}</h3>
                     <img
-                      src={product.nutritionalInfo}
+                      src={product.nutritionalInfo[currentLang]}
                       alt="Nutritional Information"
                       className="rounded-lg max-w-full h-auto"
                     />

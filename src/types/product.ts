@@ -23,7 +23,7 @@ export interface Product {
   category: string;
   productImage?: string;
   netWeight: LocalizedText;
-  nutritionalInfo?: string;
+  nutritionalInfo: LocalizedText;
   ingredients: LocalizedText;
   allergens: LocalizedText;
   warningText: LocalizedText;
