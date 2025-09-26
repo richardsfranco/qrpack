@@ -1,0 +1,59 @@
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import { LocalizedText } from '@/types/product';
+
+interface MultiLanguageInputProps {
+  label: string;
+  value: LocalizedText;
+  onChange: (value: LocalizedText) => void;
+  type?: 'input' | 'textarea';
+  required?: boolean;
+}
+
+export function MultiLanguageInput({
+  label,
+  value,
+  onChange,
+  type = 'input',
+  required = false
+}: MultiLanguageInputProps) {
+  const Component = type === 'textarea' ? Textarea : Input;
+  
+  return (
+    <div className="space-y-3">
+      <Label className="text-sm font-semibold text-foreground">
+        {label} {required && <span className="text-destructive">*</span>}
+      </Label>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="space-y-1">
+          <span className="text-xs text-muted-foreground font-medium">PT</span>
+          <Component
+            value={value.pt}
+            onChange={(e) => onChange({ ...value, pt: e.target.value })}
+            className="bg-card border-input"
+            required={required}
+          />
+        </div>
+        <div className="space-y-1">
+          <span className="text-xs text-muted-foreground font-medium">EN</span>
+          <Component
+            value={value.en}
+            onChange={(e) => onChange({ ...value, en: e.target.value })}
+            className="bg-card border-input"
+            required={required}
+          />
+        </div>
+        <div className="space-y-1">
+          <span className="text-xs text-muted-foreground font-medium">ES</span>
+          <Component
+            value={value.es}
+            onChange={(e) => onChange({ ...value, es: e.target.value })}
+            className="bg-card border-input"
+            required={required}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
