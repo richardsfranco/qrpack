@@ -21,6 +21,7 @@ export interface Product {
   id: string;
   name: LocalizedText;
   category: string;
+  productImage?: string;
   netWeight: LocalizedText;
   nutritionalInfo?: string;
   ingredients: LocalizedText;

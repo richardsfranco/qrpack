@@ -145,6 +145,12 @@ export default function ProductForm() {
                     required
                   />
                 </div>
+                
+                <ImageUpload
+                  label={t('productImage')}
+                  value={formData.productImage}
+                  onChange={(value) => setFormData({ ...formData, productImage: value })}
+                />
               </div>
             </Card>
             

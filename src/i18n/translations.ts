@@ -23,6 +23,7 @@ export const translations = {
       
       // Product Form
       productData: "Dados do Produto",
+      productImage: "Imagem do Produto",
       productName: "Nome do Produto",
       productCategory: "Categoria do Produto",
       legalInfo: "Informações Legais",
@@ -93,6 +94,7 @@ export const translations = {
       
       // Product Form
       productData: "Product Data",
+      productImage: "Product Image",
       productName: "Product Name",
       productCategory: "Product Category",
       legalInfo: "Legal Information",
@@ -163,6 +165,7 @@ export const translations = {
       
       // Product Form
       productData: "Datos del Producto",
+      productImage: "Imagen del Producto",
       productName: "Nombre del Producto",
       productCategory: "Categoría del Producto",
       legalInfo: "Información Legal",
