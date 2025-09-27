@@ -11,6 +11,8 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
 import { Product, AssemblyStep, LocalizedText } from '@/types/product';
 import { QRCodeSVG } from 'qrcode.react';
@@ -21,6 +23,19 @@ export default function ProductForm() {
   const { toast } = useToast();
   
   const emptyLocalizedText: LocalizedText = { pt: '', en: '', es: '' };
+  
+  // Categorias predefinidas
+  const [categories, setCategories] = useState<string[]>([
+    'Alimentos',
+    'Bebidas',
+    'Suplementos',
+    'Cosméticos',
+    'Produtos de Limpeza',
+    'Eletrônicos',
+    'Brinquedos',
+    'Roupas',
+    'Medicamentos',
+  ]);
   
   const [formData, setFormData] = useState<Partial<Product>>({
     name: emptyLocalizedText,
@@ -43,6 +58,8 @@ export default function ProductForm() {
   
   const [showQRCode, setShowQRCode] = useState(false);
   const [qrCodeUrl, setQrCodeUrl] = useState('');
+  const [showCategoryDialog, setShowCategoryDialog] = useState(false);
+  const [newCategory, setNewCategory] = useState('');
   
   const addAssemblyStep = () => {
     const newStep: AssemblyStep = {
@@ -97,6 +114,19 @@ export default function ProductForm() {
     img.src = 'data:image/svg+xml;base64,' + btoa(svgData);
   };
   
+  const handleAddCategory = () => {
+    if (newCategory.trim() && !categories.includes(newCategory.trim())) {
+      setCategories([...categories, newCategory.trim()]);
+      setFormData({ ...formData, category: newCategory.trim() });
+      setNewCategory('');
+      setShowCategoryDialog(false);
+      toast({
+        title: t('categoryAdded'),
+        description: `Categoria "${newCategory}" adicionada com sucesso!`,
+      });
+    }
+  };
+  
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     toast({
@@ -140,12 +170,67 @@ export default function ProductForm() {
                 
                 <div className="space-y-2">
                   <Label>{t('productCategory')}</Label>
-                  <Input
-                    value={formData.category}
-                    onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                    placeholder="Ex: Alimentos, Bebidas, Suplementos..."
-                    required
-                  />
+                  <div className="flex gap-2">
+                    <Select
+                      value={formData.category}
+                      onValueChange={(value) => setFormData({ ...formData, category: value })}
+                      required
+                    >
+                      <SelectTrigger className="flex-1">
+                        <SelectValue placeholder={t('selectCategory')} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {categories.map((category) => (
+                          <SelectItem key={category} value={category}>
+                            {category}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    
+                    <Dialog open={showCategoryDialog} onOpenChange={setShowCategoryDialog}>
+                      <DialogTrigger asChild>
+                        <Button type="button" variant="outline" size="icon">
+                          <Plus className="h-4 w-4" />
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent>
+                        <DialogHeader>
+                          <DialogTitle>{t('addNewCategory')}</DialogTitle>
+                          <DialogDescription>
+                            {t('addNewCategoryDescription')}
+                          </DialogDescription>
+                        </DialogHeader>
+                        <div className="space-y-4 py-4">
+                          <div className="space-y-2">
+                            <Label htmlFor="new-category">
+                              {t('categoryName')}
+                            </Label>
+                            <Input
+                              id="new-category"
+                              value={newCategory}
+                              onChange={(e) => setNewCategory(e.target.value)}
+                              placeholder={t('enterCategoryName')}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                  e.preventDefault();
+                                  handleAddCategory();
+                                }
+                              }}
+                            />
+                          </div>
+                        </div>
+                        <DialogFooter>
+                          <Button type="button" variant="outline" onClick={() => setShowCategoryDialog(false)}>
+                            {t('cancel')}
+                          </Button>
+                          <Button type="button" onClick={handleAddCategory}>
+                            {t('save')}
+                          </Button>
+                        </DialogFooter>
+                      </DialogContent>
+                    </Dialog>
+                  </div>
                 </div>
                 
                 <ImageUpload
