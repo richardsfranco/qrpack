@@ -302,6 +302,57 @@ export default function PublicProduct() {
           animate="visible"
           className="space-y-6"
         >
+          {/* Recipe */}
+          {product.recipe && (
+            <motion.div variants={itemVariants}>
+              <Card className="overflow-hidden shadow-lg hover:shadow-xl transition-shadow">
+                <div className="bg-muted p-4 border-b">
+                  <h2 className="text-xl font-semibold text-foreground flex items-center">
+                    <ChefHat className="h-5 w-5 mr-2" />
+                    {t('relatedRecipe')}
+                  </h2>
+                </div>
+                
+                <div className="p-6">
+                  <div className="grid md:grid-cols-2 gap-6">
+                    <div className="space-y-4">
+                      <h3 className="text-2xl font-bold text-foreground">
+                        {product.recipe.title[currentLang]}
+                      </h3>
+                      
+                      <div>
+                        <h4 className="font-semibold text-foreground mb-2 flex items-center">
+                          <ClipboardList className="h-4 w-4 mr-2 text-primary" />
+                          {t('recipeIngredients')}
+                        </h4>
+                        <p className="text-muted-foreground bg-muted p-3 rounded-lg">
+                          {product.recipe.ingredients[currentLang]}
+                        </p>
+                      </div>
+                      
+                      <div>
+                        <h4 className="font-semibold text-foreground mb-2">{t('recipeInstructions')}</h4>
+                        <p className="text-muted-foreground leading-relaxed">
+                          {product.recipe.instructions[currentLang]}
+                        </p>
+                      </div>
+                    </div>
+                    
+                    {product.recipe.image && (
+                      <div className="relative rounded-xl overflow-hidden shadow-md">
+                        <img
+                          src={product.recipe.image}
+                          alt={product.recipe.title[currentLang]}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </Card>
+            </motion.div>
+          )}
+          
           {/* Legal Information */}
           <motion.div variants={itemVariants}>
             <Card className="overflow-hidden shadow-lg hover:shadow-xl transition-shadow">
@@ -378,57 +429,6 @@ export default function PublicProduct() {
               </div>
             </Card>
           </motion.div>
-          
-          {/* Recipe */}
-          {product.recipe && (
-            <motion.div variants={itemVariants}>
-              <Card className="overflow-hidden shadow-lg hover:shadow-xl transition-shadow">
-                <div className="bg-muted p-4 border-b">
-                  <h2 className="text-xl font-semibold text-foreground flex items-center">
-                    <ChefHat className="h-5 w-5 mr-2" />
-                    {t('relatedRecipe')}
-                  </h2>
-                </div>
-                
-                <div className="p-6">
-                  <div className="grid md:grid-cols-2 gap-6">
-                    <div className="space-y-4">
-                      <h3 className="text-2xl font-bold text-foreground">
-                        {product.recipe.title[currentLang]}
-                      </h3>
-                      
-                      <div>
-                        <h4 className="font-semibold text-foreground mb-2 flex items-center">
-                          <ClipboardList className="h-4 w-4 mr-2 text-primary" />
-                          {t('recipeIngredients')}
-                        </h4>
-                        <p className="text-muted-foreground bg-muted p-3 rounded-lg">
-                          {product.recipe.ingredients[currentLang]}
-                        </p>
-                      </div>
-                      
-                      <div>
-                        <h4 className="font-semibold text-foreground mb-2">{t('recipeInstructions')}</h4>
-                        <p className="text-muted-foreground leading-relaxed">
-                          {product.recipe.instructions[currentLang]}
-                        </p>
-                      </div>
-                    </div>
-                    
-                    {product.recipe.image && (
-                      <div className="relative rounded-xl overflow-hidden shadow-md">
-                        <img
-                          src={product.recipe.image}
-                          alt={product.recipe.title[currentLang]}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </Card>
-            </motion.div>
-          )}
           
           {/* Assembly Steps */}
           {product.assemblySteps.length > 0 && (
