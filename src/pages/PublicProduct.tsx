@@ -180,9 +180,9 @@ export default function PublicProduct() {
   };
   
   return (
-    <div className="min-h-screen bg-gradient-subtle">
+    <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className="sticky top-0 z-50 bg-card/90 backdrop-blur-lg border-b border-border shadow-sm">
+      <header className="sticky top-0 z-50 bg-card/95 backdrop-blur-md border-b border-border shadow-sm">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <motion.div 
@@ -190,10 +190,10 @@ export default function PublicProduct() {
               animate={{ opacity: 1, x: 0 }}
               className="flex items-center space-x-3"
             >
-              <div className="bg-gradient-primary p-2 rounded-xl shadow-glow">
+              <div className="bg-primary p-2 rounded-xl">
                 <Package className="h-6 w-6 text-primary-foreground" />
               </div>
-              <span className="font-bold text-xl bg-gradient-primary bg-clip-text text-transparent">
+              <span className="font-bold text-xl text-foreground">
                 PackSaaS
               </span>
             </motion.div>
@@ -226,7 +226,8 @@ export default function PublicProduct() {
               <Button 
                 onClick={handleShare} 
                 size="sm" 
-                className="bg-gradient-primary hover:opacity-90 text-primary-foreground gap-2"
+                variant="default"
+                className="gap-2"
               >
                 <Share2 className="h-4 w-4" />
                 {t('share')}
@@ -237,8 +238,8 @@ export default function PublicProduct() {
       </header>
       
       {/* Hero Section with Product Image */}
-      <section className="relative overflow-hidden bg-gradient-primary py-12">
-        <div className="absolute inset-0 bg-black/10"></div>
+      <section className="relative overflow-hidden bg-muted py-12">
+        <div className="absolute inset-0 bg-gradient-subtle"></div>
         <div className="container mx-auto px-4 relative">
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
@@ -271,19 +272,19 @@ export default function PublicProduct() {
             )}
             
             {/* Product Info */}
-            <div className="text-white space-y-4">
+            <div className="space-y-4">
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3 }}
               >
-                <Badge className="bg-white/20 text-white border-white/30 mb-3">
+                <Badge className="bg-primary/10 text-primary border-primary/20 mb-3">
                   {product.category}
                 </Badge>
-                <h1 className="text-4xl md:text-5xl font-bold mb-3">
+                <h1 className="text-4xl md:text-5xl font-bold mb-3 text-foreground">
                   {product.name[currentLang]}
                 </h1>
-                <div className="flex items-center space-x-2 text-white/90">
+                <div className="flex items-center space-x-2 text-muted-foreground">
                   <Weight className="h-5 w-5" />
                   <span className="text-lg">{product.netWeight[currentLang]}</span>
                 </div>
@@ -304,8 +305,8 @@ export default function PublicProduct() {
           {/* Legal Information */}
           <motion.div variants={itemVariants}>
             <Card className="overflow-hidden shadow-lg hover:shadow-xl transition-shadow">
-              <div className="bg-gradient-primary p-4">
-                <h2 className="text-xl font-semibold text-white flex items-center">
+              <div className="bg-muted p-4 border-b">
+                <h2 className="text-xl font-semibold text-foreground flex items-center">
                   <AlertTriangle className="h-5 w-5 mr-2" />
                   {t('legalInfo')}
                 </h2>
@@ -382,8 +383,8 @@ export default function PublicProduct() {
           {product.recipe && (
             <motion.div variants={itemVariants}>
               <Card className="overflow-hidden shadow-lg hover:shadow-xl transition-shadow">
-                <div className="bg-gradient-primary p-4">
-                  <h2 className="text-xl font-semibold text-white flex items-center">
+                <div className="bg-muted p-4 border-b">
+                  <h2 className="text-xl font-semibold text-foreground flex items-center">
                     <ChefHat className="h-5 w-5 mr-2" />
                     {t('relatedRecipe')}
                   </h2>
@@ -433,8 +434,8 @@ export default function PublicProduct() {
           {product.assemblySteps.length > 0 && (
             <motion.div variants={itemVariants}>
               <Card className="overflow-hidden shadow-lg">
-                <div className="bg-gradient-primary p-4">
-                  <h2 className="text-xl font-semibold text-white">{t('assemblySteps')}</h2>
+                <div className="bg-muted p-4 border-b">
+                  <h2 className="text-xl font-semibold text-foreground">{t('assemblySteps')}</h2>
                 </div>
                 
                 <div className="p-6">
@@ -482,8 +483,8 @@ export default function PublicProduct() {
           {/* Manufacturer */}
           <motion.div variants={itemVariants}>
             <Card className="overflow-hidden shadow-lg hover:shadow-xl transition-shadow">
-              <div className="bg-gradient-primary p-4">
-                <h2 className="text-xl font-semibold text-white flex items-center">
+              <div className="bg-muted p-4 border-b">
+                <h2 className="text-xl font-semibold text-foreground flex items-center">
                   <Factory className="h-5 w-5 mr-2" />
                   {t('manufacturerInfo')}
                 </h2>
