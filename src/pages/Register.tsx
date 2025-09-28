@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Package, Mail, Lock, Building } from 'lucide-react';
+import { Package, Mail, Lock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,7 +14,6 @@ export default function Register() {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [formData, setFormData] = useState({
-    companyName: '',
     email: '',
     password: '',
     confirmPassword: ''
@@ -26,8 +25,8 @@ export default function Register() {
     
     if (formData.password !== formData.confirmPassword) {
       toast({
-        title: "Erro",
-        description: "As senhas não correspondem",
+        title: t('passwordMismatch'),
+        description: t('passwordMismatchMessage'),
         variant: "destructive"
       });
       return;
@@ -38,10 +37,10 @@ export default function Register() {
     // Simulate registration
     setTimeout(() => {
       toast({
-        title: "Conta criada!",
-        description: "Bem-vindo ao PackSaaS",
+        title: t('accountCreated'),
+        description: t('redirectingToSetup'),
       });
-      navigate('/dashboard');
+      navigate('/company-setup');
       setLoading(false);
     }, 1000);
   };
@@ -73,22 +72,6 @@ export default function Register() {
         
         <Card className="p-6 shadow-lg bg-card/95 backdrop-blur">
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="companyName">{t('companyName')}</Label>
-              <div className="relative">
-                <Building className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  id="companyName"
-                  type="text"
-                  placeholder="Sua Empresa Ltda"
-                  value={formData.companyName}
-                  onChange={(e) => setFormData({...formData, companyName: e.target.value})}
-                  className="pl-10"
-                  required
-                />
-              </div>
-            </div>
-            
             <div className="space-y-2">
               <Label htmlFor="email">{t('email')}</Label>
               <div className="relative">
