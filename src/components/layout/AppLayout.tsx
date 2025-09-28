@@ -1,7 +1,7 @@
 import { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Package, Plus, LayoutDashboard, LogOut, Globe } from 'lucide-react';
+import { Package, Plus, LayoutDashboard, LogOut, Globe, Building2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import {
@@ -27,6 +27,7 @@ export function AppLayout({ children }: AppLayoutProps) {
   
   const navigation = [
     { path: '/dashboard', icon: LayoutDashboard, label: t('dashboard') },
+    { path: '/company-setup', icon: Building2, label: t('company') },
     { path: '/products', icon: Package, label: t('products') },
     { path: '/products/new', icon: Plus, label: t('newProduct') },
   ];

@@ -14,6 +14,7 @@ export const translations = {
       
       // Dashboard
       dashboard: "Painel",
+      company: "Dados da Empresa",
       products: "Produtos",
       newProduct: "Nova Embalagem",
       editProduct: "Editar Embalagem",
@@ -155,6 +156,7 @@ export const translations = {
       
       // Dashboard
       dashboard: "Dashboard",
+      company: "Company Data",
       products: "Products",
       newProduct: "New Package",
       editProduct: "Edit Package",
@@ -296,6 +298,7 @@ export const translations = {
       
       // Dashboard
       dashboard: "Panel",
+      company: "Datos de la Empresa",
       products: "Productos",
       newProduct: "Nuevo Empaque",
       editProduct: "Editar Empaque",
