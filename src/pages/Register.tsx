@@ -8,11 +8,14 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
+import { authHelpers } from '@/lib/supabase';
+import { useAuth } from '@/contexts/AuthContext';
 
 export default function Register() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { login } = useAuth();
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -31,18 +34,67 @@ export default function Register() {
       });
       return;
     }
+
+    if (formData.password.length < 6) {
+      toast({
+        title: 'Senha muito curta',
+        description: 'A senha deve ter pelo menos 6 caracteres',
+        variant: "destructive"
+      });
+      return;
+    }
     
     setLoading(true);
     
-    // Simulate registration
-    setTimeout(() => {
-      toast({
-        title: t('accountCreated'),
-        description: t('redirectingToSetup'),
+    try {
+      // Criar usuário no Supabase
+      const { data, error } = await authHelpers.signUp(formData.email, formData.password, {
+        full_name: '',
+        company_name: '',
+        registration_step: 'company_setup'
       });
-      navigate('/company-setup');
+      
+      if (error) {
+        console.error('Erro no registro:', error);
+        toast({
+          title: 'Erro no cadastro',
+          description: error.message === 'User already registered' 
+            ? 'Este email já está cadastrado. Tente fazer login.'
+            : 'Erro ao criar conta. Tente novamente.',
+          variant: "destructive"
+        });
+        return;
+      }
+      
+      if (data.user) {
+        // Se o usuário foi criado com sucesso, fazer login automaticamente
+        const loginSuccess = await login(formData.email, formData.password);
+        
+        if (loginSuccess) {
+          toast({
+            title: t('accountCreated'),
+            description: t('redirectingToSetup'),
+          });
+          navigate('/company-setup');
+        } else {
+          toast({
+            title: 'Conta criada',
+            description: 'Conta criada com sucesso! Faça login para continuar.',
+          });
+          navigate('/');
+        }
+      }
+      
+    } catch (error: any) {
+      console.error('Erro durante o registro:', error);
+      toast({
+        title: 'Erro no cadastro',
+        description: 'Erro inesperado. Tente novamente.',
+        variant: "destructive"
+      });
+    } finally {
       setLoading(false);
-    }, 1000);
+    }
   };
   
   return (
@@ -63,7 +115,7 @@ export default function Register() {
             <Package className="h-10 w-10 text-primary-foreground" />
           </motion.div>
           <h1 className="text-3xl font-bold bg-gradient-primary bg-clip-text text-transparent">
-            PackSaaS
+            qrPack
           </h1>
           <p className="text-muted-foreground mt-2">
             Crie sua conta empresarial

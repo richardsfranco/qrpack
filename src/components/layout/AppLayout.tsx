@@ -27,9 +27,9 @@ export function AppLayout({ children }: AppLayoutProps) {
   
   const navigation = [
     { path: '/dashboard', icon: LayoutDashboard, label: t('dashboard') },
-    { path: '/company-setup', icon: Building2, label: t('company') },
     { path: '/products', icon: Package, label: t('products') },
     { path: '/products/new', icon: Plus, label: t('newProduct') },
+    { path: '/company-setup', icon: Building2, label: t('company') },
   ];
   
   return (
@@ -48,7 +48,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                   <Package className="h-6 w-6 text-primary-foreground" />
                 </motion.div>
                 <span className="font-bold text-xl bg-gradient-primary bg-clip-text text-transparent">
-                  PackSaaS
+                  qrPack
                 </span>
               </Link>
               

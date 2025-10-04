@@ -25,7 +25,7 @@ export default function Login() {
     setTimeout(() => {
       toast({
         title: "Login realizado!",
-        description: "Bem-vindo ao PackSaaS",
+        description: "Bem-vindo ao qrPack",
       });
       navigate('/dashboard');
       setLoading(false);
@@ -50,7 +50,7 @@ export default function Login() {
             <Package className="h-10 w-10 text-primary-foreground" />
           </motion.div>
           <h1 className="text-3xl font-bold bg-gradient-primary bg-clip-text text-transparent">
-            PackSaaS
+            qrPack
           </h1>
           <p className="text-muted-foreground mt-2">
             Sistema de Gestão de Embalagens

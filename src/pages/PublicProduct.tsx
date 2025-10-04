@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { 
@@ -9,13 +9,21 @@ import {
   Factory, 
   Share2, 
   Globe, 
-  Weight,
   Info,
   ClipboardList,
   MapPin,
   Link as LinkIcon,
   ChevronRight,
-  Building
+  Building,
+  Instagram,
+  Facebook,
+  Twitter,
+  ArrowLeft,
+  RefreshCw,
+  Wifi,
+  Server,
+  Database,
+  XCircle
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -28,13 +36,136 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
+import { LocalizedText, Product } from '@/types/product';
+import { products } from '@/data/products';
+import { LoadingComponent } from '@/components/common/LoadingComponent';
+import { ErrorComponent } from '@/components/common/ErrorComponent';
 
 export default function PublicProduct() {
   const { id } = useParams();
   const { t, i18n } = useTranslation();
   const { toast } = useToast();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [imageLoading, setImageLoading] = useState(true);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<{
+    type: 'not_found' | 'network' | 'server' | 'data_corruption' | 'unknown';
+    message: string;
+    details?: string;
+    suggestions: string[];
+  } | null>(null);
+  const [product, setProduct] = useState<Product | null>(null);
   
+  // Detectar se é usuário da empresa
+  const [isCompanyUser, setIsCompanyUser] = useState(false);
+  
+  // Função para simular carregamento de dados com possibilidade de erro
+  const loadProductData = async (productId: string) => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      // Simular delay de rede
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      const foundProduct = products.find(p => p.id === productId);
+
+      if (foundProduct) {
+        setProduct(foundProduct);
+      } else {
+        throw new Error('PRODUCT_NOT_FOUND');
+      }
+      
+      // Se chegou até aqui, carregamento foi bem-sucedido
+      setLoading(false);
+    } catch (err: any) {
+      setLoading(false);
+      
+      const errorType = err.message;
+      switch (errorType) {
+        case 'PRODUCT_NOT_FOUND':
+          setError({
+            type: 'not_found',
+            message: 'Produto não encontrado',
+            details: `O produto com ID "${productId}" não existe em nossa base de dados.`,
+            suggestions: [
+              'Verifique se o código QR está correto',
+              'Confirme se o produto ainda está ativo',
+              'Entre em contato com o fabricante se o problema persistir'
+            ]
+          });
+          break;
+        case 'NETWORK_ERROR':
+          setError({
+            type: 'network',
+            message: 'Erro de conectividade',
+            details: 'Não foi possível conectar aos nossos servidores. Verifique sua conexão com a internet.',
+            suggestions: [
+              'Verifique sua conexão com a internet',
+              'Tente novamente em alguns instantes',
+              'Se estiver usando dados móveis, tente conectar ao Wi-Fi'
+            ]
+          });
+          break;
+        case 'SERVER_ERROR':
+          setError({
+            type: 'server',
+            message: 'Erro interno do servidor',
+            details: 'Nossos servidores estão temporariamente indisponíveis.',
+            suggestions: [
+              'Tente novamente em alguns minutos',
+              'Se o problema persistir, entre em contato conosco',
+              'Verifique nossa página de status para atualizações'
+            ]
+          });
+          break;
+        case 'DATA_CORRUPTION':
+          setError({
+            type: 'data_corruption',
+            message: 'Dados do produto corrompidos',
+            details: 'As informações deste produto estão incompletas ou corrompidas.',
+            suggestions: [
+              'Entre em contato com o fabricante',
+              'Reporte este problema para que possamos corrigi-lo',
+              'Tente escanear o código QR novamente'
+            ]
+          });
+          break;
+        default:
+          setError({
+            type: 'unknown',
+            message: 'Erro inesperado',
+            details: 'Ocorreu um erro inesperado ao carregar as informações do produto.',
+            suggestions: [
+              'Tente recarregar a página',
+              'Verifique sua conexão com a internet',
+              'Se o problema persistir, entre em contato conosco'
+            ]
+          });
+      }
+    }
+  };
+
+  useEffect(() => {
+    if (id) {
+      loadProductData(id);
+    }
+  }, [id]);
+
+  useEffect(() => {
+    // Verificar se é usuário da empresa baseado em:
+    // 1. Parâmetro na URL
+    // 2. Referrer interno
+    // 3. localStorage (simulando sessão)
+    const urlParams = new URLSearchParams(location.search);
+    const isPreview = urlParams.get('preview') === 'true';
+    const hasCompanySession = localStorage.getItem('companySession') === 'true';
+    const isInternalReferrer = document.referrer.includes(window.location.origin);
+    
+    setIsCompanyUser(isPreview || hasCompanySession || isInternalReferrer);
+  }, [location]);
+
   // Detect browser language
   useEffect(() => {
     const browserLang = navigator.language.substring(0, 2);
@@ -42,111 +173,48 @@ export default function PublicProduct() {
       i18n.changeLanguage(browserLang);
     }
   }, [i18n]);
-  
-  // Mock product data
-  const product = {
-    name: {
-      pt: 'Biscoito Integral Premium',
-      en: 'Premium Whole Grain Cookies',
-      es: 'Galletas Integrales Premium'
-    },
-    category: 'Alimentos',
-    productImage: 'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=800&q=80',
-    netWeight: {
-      pt: '200g',
-      en: '200g',
-      es: '200g'
-    },
-    nutritionalInfo: {
-      pt: 'https://images.unsplash.com/photo-1606923829579-0cb981a83e2e?w=600&q=80',
-      en: 'https://images.unsplash.com/photo-1606923829579-0cb981a83e2e?w=600&q=80',
-      es: 'https://images.unsplash.com/photo-1606923829579-0cb981a83e2e?w=600&q=80'
-    },
-    ingredients: {
-      pt: 'Farinha de trigo integral, açúcar mascavo, óleo de coco, ovos, fermento, sal',
-      en: 'Whole wheat flour, brown sugar, coconut oil, eggs, baking powder, salt',
-      es: 'Harina integral, azúcar moreno, aceite de coco, huevos, levadura, sal'
-    },
-    allergens: {
-      pt: 'Contém glúten, ovos. Pode conter traços de leite e amendoim',
-      en: 'Contains gluten, eggs. May contain traces of milk and peanuts',
-      es: 'Contiene gluten, huevos. Puede contener trazas de leche y cacahuetes'
-    },
-    warningText: {
-      pt: 'Manter em local seco e arejado. Após aberto, consumir em até 7 dias.',
-      en: 'Keep in a dry and ventilated place. After opening, consume within 7 days.',
-      es: 'Mantener en lugar seco y ventilado. Después de abierto, consumir en 7 días.'
-    },
-    warningImage: 'https://images.unsplash.com/photo-1602665742701-389671bc40c0?w=400&q=80',
-    recipe: {
-      title: {
-        pt: 'Torta de Biscoito',
-        en: 'Cookie Cake',
-        es: 'Tarta de Galleta'
-      },
-      ingredients: {
-        pt: '10 biscoitos, 200ml de leite, 2 colheres de açúcar',
-        en: '10 cookies, 200ml milk, 2 tablespoons sugar',
-        es: '10 galletas, 200ml de leche, 2 cucharadas de azúcar'
-      },
-      instructions: {
-        pt: 'Triture os biscoitos, misture com leite e açúcar. Leve à geladeira por 2 horas.',
-        en: 'Crush the cookies, mix with milk and sugar. Refrigerate for 2 hours.',
-        es: 'Triturar las galletas, mezclar con leche y azúcar. Refrigerar durante 2 horas.'
-      },
-      image: 'https://images.unsplash.com/photo-1565299507177-b0ac66763828?w=600&q=80'
-    },
-    assemblySteps: [
-      {
-        text: {
-          pt: 'Abra a embalagem com cuidado pela lateral',
-          en: 'Open the package carefully from the side',
-          es: 'Abra el paquete con cuidado por el lateral'
-        },
-        image: 'https://images.unsplash.com/photo-1625398407796-82650a8c135f?w=400&q=80'
-      },
-      {
-        text: {
-          pt: 'Retire os biscoitos delicadamente para não quebrar',
-          en: 'Remove the cookies gently to avoid breaking',
-          es: 'Retire las galletas suavemente para no romperlas'
-        },
-        image: 'https://images.unsplash.com/photo-1548365328-8c6db3220e4c?w=400&q=80'
-      },
-      {
-        text: {
-          pt: 'Sirva em um prato e aproveite com sua bebida favorita',
-          en: 'Serve on a plate and enjoy with your favorite drink',
-          es: 'Sirva en un plato y disfrute con su bebida favorita'
-        },
-        image: 'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=400&q=80'
-      }
-    ],
-    manufacturer: {
-      name: {
-        pt: 'Alimentos Saudáveis Ltda',
-        en: 'Healthy Foods Ltd',
-        es: 'Alimentos Saludables S.L.'
-      },
-      address: {
-        pt: 'Rua das Indústrias, 123 - São Paulo, SP - CEP: 01234-567',
-        en: '123 Industry Street - São Paulo, SP - ZIP: 01234-567',
-        es: 'Calle de las Industrias, 123 - São Paulo, SP - CP: 01234-567'
-      },
-      website: {
-        pt: 'www.alimentossaudaveis.com.br',
-        en: 'www.healthyfoods.com',
-        es: 'www.alimentossaludables.es'
-      }
+
+  const handleGoBack = () => {
+    // Se veio de uma página interna, volta para ela
+    if (document.referrer.includes(window.location.origin)) {
+      navigate(-1);
+    } else {
+      // Senão, vai para o dashboard
+      navigate('/dashboard');
     }
   };
   
-  const currentLang = i18n.language as 'pt' | 'en' | 'es';
+  if (loading) {
+    return <LoadingComponent />;
+  }
+
+  if (error) {
+    return <ErrorComponent error={error} onRetry={() => id && loadProductData(id)} />;
+  }
+
+  if (!product) {
+    return (
+      <ErrorComponent 
+        error={{
+          type: 'not_found',
+          message: 'Produto não encontrado',
+          details: `O produto não pôde ser carregado.`,
+          suggestions: [
+            'Verifique se o código QR está correto',
+            'Tente recarregar a página',
+          ]
+        }} 
+        onRetry={() => id && loadProductData(id)} 
+      />
+    );
+  }
+
+  const currentLanguage = i18n.language as keyof LocalizedText;
   
-  const handleShare = () => {
+  const handleShare = async () => {
     if (navigator.share) {
       navigator.share({
-        title: product.name[currentLang],
+        title: product.name[currentLanguage],
         url: window.location.href,
       });
     } else {
@@ -190,11 +258,24 @@ export default function PublicProduct() {
               animate={{ opacity: 1, x: 0 }}
               className="flex items-center space-x-3"
             >
+              {/* Botão de voltar - apenas para usuários da empresa */}
+              {isCompanyUser && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleGoBack}
+                  className="mr-2"
+                >
+                  <ArrowLeft className="h-4 w-4 mr-1" />
+                  Voltar
+                </Button>
+              )}
+              
               <div className="bg-primary p-2 rounded-xl">
                 <Package className="h-6 w-6 text-primary-foreground" />
               </div>
               <span className="font-bold text-xl text-foreground">
-                PackSaaS
+                qrPack
               </span>
             </motion.div>
             
@@ -207,7 +288,7 @@ export default function PublicProduct() {
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline" size="sm" className="gap-2">
                     <Globe className="h-4 w-4" />
-                    {currentLang.toUpperCase()}
+                    {currentLanguage.toUpperCase()}
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="bg-card">
@@ -258,7 +339,7 @@ export default function PublicProduct() {
                 >
                   <img
                     src={product.productImage}
-                    alt={product.name[currentLang]}
+                    alt={product.name[currentLanguage] || product.name.pt}
                     onLoad={() => setImageLoading(false)}
                     className={`w-full h-[400px] object-cover transition-opacity duration-500 ${
                       imageLoading ? 'opacity-0' : 'opacity-100'
@@ -282,11 +363,10 @@ export default function PublicProduct() {
                   {product.category}
                 </Badge>
                 <h1 className="text-4xl md:text-5xl font-bold mb-3 text-foreground">
-                  {product.name[currentLang]}
+                  {product.name[currentLanguage] || product.name.pt || 'Nome do Produto'}
                 </h1>
                 <div className="flex items-center space-x-2 text-muted-foreground">
-                  <Weight className="h-5 w-5" />
-                  <span className="text-lg">{product.netWeight[currentLang]}</span>
+                  <span className="text-lg">{product.netWeight[currentLanguage] || product.netWeight.pt}</span>
                 </div>
               </motion.div>
             </div>
@@ -302,138 +382,10 @@ export default function PublicProduct() {
           animate="visible"
           className="space-y-6"
         >
-          {/* Recipe */}
-          {product.recipe && (
-            <motion.div variants={itemVariants}>
-              <Card className="overflow-hidden shadow-lg hover:shadow-xl transition-shadow">
-                <div className="bg-muted p-4 border-b">
-                  <h2 className="text-xl font-semibold text-foreground flex items-center">
-                    <ChefHat className="h-5 w-5 mr-2" />
-                    {t('relatedRecipe')}
-                  </h2>
-                </div>
-                
-                <div className="p-6">
-                  <div className="grid md:grid-cols-2 gap-6">
-                    <div className="space-y-4">
-                      <h3 className="text-2xl font-bold text-foreground">
-                        {product.recipe.title[currentLang]}
-                      </h3>
-                      
-                      <div>
-                        <h4 className="font-semibold text-foreground mb-2 flex items-center">
-                          <ClipboardList className="h-4 w-4 mr-2 text-primary" />
-                          {t('recipeIngredients')}
-                        </h4>
-                        <p className="text-muted-foreground bg-muted p-3 rounded-lg">
-                          {product.recipe.ingredients[currentLang]}
-                        </p>
-                      </div>
-                      
-                      <div>
-                        <h4 className="font-semibold text-foreground mb-2">{t('recipeInstructions')}</h4>
-                        <p className="text-muted-foreground leading-relaxed">
-                          {product.recipe.instructions[currentLang]}
-                        </p>
-                      </div>
-                    </div>
-                    
-                    {product.recipe.image && (
-                      <div className="relative rounded-xl overflow-hidden shadow-md">
-                        <img
-                          src={product.recipe.image}
-                          alt={product.recipe.title[currentLang]}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </Card>
-            </motion.div>
-          )}
-          
-          {/* Legal Information */}
-          <motion.div variants={itemVariants}>
-            <Card className="overflow-hidden shadow-lg hover:shadow-xl transition-shadow">
-              <div className="bg-muted p-4 border-b">
-                <h2 className="text-xl font-semibold text-foreground flex items-center">
-                  <AlertTriangle className="h-5 w-5 mr-2" />
-                  {t('legalInfo')}
-                </h2>
-              </div>
-              
-              <div className="p-6 space-y-6">
-                <div className="grid md:grid-cols-2 gap-6">
-                  <div>
-                    <div className="flex items-start space-x-2 mb-2">
-                      <Info className="h-5 w-5 text-primary mt-0.5" />
-                      <div className="flex-1">
-                        <h3 className="font-semibold text-foreground mb-1">{t('ingredients')}</h3>
-                        <p className="text-muted-foreground text-sm leading-relaxed">
-                          {product.ingredients[currentLang]}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                  
-                  <div>
-                    <div className="flex items-start space-x-2 mb-2">
-                      <AlertTriangle className="h-5 w-5 text-destructive mt-0.5" />
-                      <div className="flex-1">
-                        <h3 className="font-semibold text-foreground mb-1">{t('allergens')}</h3>
-                        <p className="text-muted-foreground text-sm leading-relaxed">
-                          {product.allergens[currentLang]}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                
-                <Separator />
-                
-                <div>
-                  <h3 className="font-semibold text-foreground mb-3 flex items-center">
-                    <AlertTriangle className="h-4 w-4 mr-2 text-orange-500" />
-                    {t('warningText')}
-                  </h3>
-                  <div className="bg-orange-50 dark:bg-orange-950/20 border border-orange-200 dark:border-orange-800 rounded-lg p-4">
-                    <p className="text-sm text-orange-900 dark:text-orange-200">
-                      {product.warningText[currentLang]}
-                    </p>
-                  </div>
-                  {product.warningImage && (
-                    <img
-                      src={product.warningImage}
-                      alt="Warning"
-                      className="mt-4 rounded-lg w-full max-w-md mx-auto"
-                    />
-                  )}
-                </div>
-                
-                {product.nutritionalInfo && product.nutritionalInfo[currentLang] && (
-                  <>
-                    <Separator />
-                    <div>
-                      <h3 className="font-semibold text-foreground mb-3">{t('nutritionalInfo')}</h3>
-                      <div className="bg-gradient-card p-4 rounded-lg">
-                        <img
-                          src={product.nutritionalInfo[currentLang]}
-                          alt="Nutritional Information"
-                          className="rounded-lg w-full max-w-lg mx-auto shadow-md"
-                        />
-                      </div>
-                    </div>
-                  </>
-                )}
-              </div>
-            </Card>
-          </motion.div>
-          
-          {/* Assembly Steps */}
+          {/* 2. Segundo Bloco: Modo de Preparo (Assembly Steps) */}
           {product.assemblySteps.length > 0 && (
-            <motion.div variants={itemVariants}>
-              <Card className="overflow-hidden shadow-lg">
+            <motion.div variants={itemVariants} key="assembly-steps">
+              <Card className="overflow-hidden shadow-lg hover:shadow-xl transition-shadow">
                 <div className="bg-muted p-4 border-b">
                   <h2 className="text-xl font-semibold text-foreground">{t('assemblySteps')}</h2>
                 </div>
@@ -442,10 +394,10 @@ export default function PublicProduct() {
                   <div className="space-y-4">
                     {product.assemblySteps.map((step, index) => (
                       <motion.div
-                        key={index}
+                        key={`step-${index}`}
                         initial={{ opacity: 0, x: -20 }}
                         animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: 0.1 * index }}
+                        transition={{ delay: index * 0.1 }}
                         className="group"
                       >
                         <div className="flex gap-4 p-4 rounded-xl bg-gradient-card hover:shadow-md transition-all">
@@ -457,7 +409,7 @@ export default function PublicProduct() {
                           <div className="flex-1 space-y-3">
                             <div className="flex items-start justify-between">
                               <p className="text-foreground font-medium">
-                                {step.text[currentLang]}
+                                {step.text[currentLanguage] || step.text.pt}
                               </p>
                               <ChevronRight className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors" />
                             </div>
@@ -479,9 +431,133 @@ export default function PublicProduct() {
               </Card>
             </motion.div>
           )}
-          
-          {/* Manufacturer */}
-          <motion.div variants={itemVariants}>
+
+          {/* 3. Terceiro Bloco: Receita */}
+          {product.recipe && (
+            <motion.div variants={itemVariants} key="recipe">
+              <Card className="overflow-hidden shadow-lg hover:shadow-xl transition-shadow">
+                <div className="bg-muted p-4 border-b">
+                  <h2 className="text-xl font-semibold text-foreground flex items-center">
+                    <ChefHat className="h-5 w-5 mr-2" />
+                    {t('relatedRecipe')}
+                  </h2>
+                </div>
+                
+                <div className="p-6">
+                  <div className="grid md:grid-cols-2 gap-6">
+                    <div className="space-y-4">
+                      <h3 className="text-2xl font-bold text-foreground">
+                        {product.recipe.title[currentLanguage] || product.recipe.title.pt}
+                      </h3>
+                      
+                      <div>
+                        <h4 className="font-semibold text-foreground mb-2 flex items-center">
+                          <ClipboardList className="h-4 w-4 mr-2 text-primary" />
+                          {t('recipeIngredients')}
+                        </h4>
+                        <p className="text-muted-foreground bg-muted p-3 rounded-lg">
+                          {product.recipe.ingredients[currentLanguage] || product.recipe.ingredients.pt}
+                        </p>
+                      </div>
+                      
+                      <div>
+                        <h4 className="font-semibold text-foreground mb-2">{t('recipeInstructions')}</h4>
+                        <p className="text-muted-foreground leading-relaxed">
+                          {product.recipe.instructions[currentLanguage] || product.recipe.instructions.pt}
+                        </p>
+                      </div>
+                    </div>
+                    
+                    {product.recipe.image && (
+                      <div className="relative rounded-xl overflow-hidden shadow-md">
+                        <img
+                          src={product.recipe.image}
+                          alt={product.recipe.title[currentLanguage] || product.recipe.title.pt}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </Card>
+            </motion.div>
+          )}
+
+          {/* 4. Quarto Bloco: Informações Legais */}
+          <motion.div variants={itemVariants} key="legal-info">
+            <Card className="overflow-hidden shadow-lg hover:shadow-xl transition-shadow">
+              <div className="bg-muted p-4 border-b">
+                <h2 className="text-xl font-semibold text-foreground flex items-center">
+                  <AlertTriangle className="h-5 w-5 mr-2" />
+                  {t('legalInfo')}
+                </h2>
+              </div>
+              
+              <div className="p-6 space-y-6">
+                <div className="grid md:grid-cols-2 gap-6">
+                  <div>
+                    <div className="flex items-start space-x-2 mb-2">
+                      <Info className="h-5 w-5 text-primary mt-0.5" />
+                      <div className="flex-1">
+                        <h3 className="font-semibold text-foreground mb-1">{t('ingredients')}</h3>
+                        <p className="text-muted-foreground text-sm leading-relaxed">
+                          {product.ingredients[currentLanguage] || product.ingredients.pt}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div>
+                    <div className="flex items-start space-x-2 mb-2">
+                      <AlertTriangle className="h-5 w-5 text-destructive mt-0.5" />
+                      <div className="flex-1">
+                        <h3 className="font-semibold text-foreground mb-1">{t('allergens')}</h3>
+                        <p className="text-muted-foreground text-sm leading-relaxed">
+                          {product.allergens[currentLanguage] || product.allergens.pt}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                <Separator />
+                
+                <div>
+                  <div className="bg-orange-50 dark:bg-orange-950/20 border border-orange-200 dark:border-orange-800 rounded-lg p-4">
+                    <p className="text-sm text-orange-900 dark:text-orange-200">
+                      {product.warningText[currentLanguage] || product.warningText.pt}
+                    </p>
+                  </div>
+                  {product.warningImage && (
+                    <img
+                      src={product.warningImage}
+                      alt="Warning"
+                      className="mt-4 rounded-lg w-full max-w-md mx-auto"
+                    />
+                  )}
+                </div>
+                
+                {product.nutritionalInfo && product.nutritionalInfo[currentLanguage] && (
+                  <div>
+                    <Separator />
+                    <div>
+                      <h3 className="font-semibold text-foreground mb-3">{t('nutritionalInfo')}</h3>
+                      <div className="bg-gradient-card p-4 rounded-lg">
+                        <img
+                          src={product.nutritionalInfo[currentLanguage] || product.nutritionalInfo.pt}
+                          alt="Nutritional Information"
+                          className="w-full rounded-md"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </Card>
+          </motion.div>
+
+          {/* 5. Quinto Bloco: Informações do Fabricante */}
+          <motion.div variants={itemVariants} key="manufacturer-info">
             <Card className="overflow-hidden shadow-lg hover:shadow-xl transition-shadow">
               <div className="bg-muted p-4 border-b">
                 <h2 className="text-xl font-semibold text-foreground flex items-center">
@@ -490,36 +566,94 @@ export default function PublicProduct() {
                 </h2>
               </div>
               
-              <div className="p-6 space-y-4">
-                <div className="space-y-3">
-                  <div className="flex items-start space-x-3">
-                    <Building className="h-5 w-5 text-primary mt-0.5" />
-                    <div>
-                      <p className="font-semibold text-foreground">
-                        {product.manufacturer.name[currentLang]}
-                      </p>
+              <div className="p-6 space-y-6">
+                {/* Logo e Nome do Fabricante */}
+                <div className="flex items-center space-x-4">
+                  {product.manufacturer.logo && (
+                    <img 
+                      src={product.manufacturer.logo} 
+                      alt="Logo do Fabricante"
+                      className="w-16 h-16 object-contain rounded-lg border border-border"
+                    />
+                  )}
+                  <div>
+                    <div className="flex items-start space-x-3">
+                      <Building className="h-5 w-5 text-primary mt-0.5" />
+                      <div>
+                        <p className="font-semibold text-foreground text-lg">
+                          {product.manufacturer.name[currentLanguage] || product.manufacturer.name.pt}
+                        </p>
+                      </div>
                     </div>
                   </div>
-                  
+                </div>
+
+                {/* Informações de Contato */}
+                <div className="space-y-3">
                   <div className="flex items-start space-x-3">
                     <MapPin className="h-5 w-5 text-primary mt-0.5" />
                     <p className="text-muted-foreground text-sm">
-                      {product.manufacturer.address[currentLang]}
+                      {product.manufacturer.address[currentLanguage] || product.manufacturer.address.pt}
                     </p>
                   </div>
                   
                   <div className="flex items-start space-x-3">
                     <LinkIcon className="h-5 w-5 text-primary mt-0.5" />
                     <a 
-                      href={`https://${product.manufacturer.website[currentLang]}`}
+                      href={`https://${product.manufacturer.website[currentLanguage] || product.manufacturer.website.pt}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-primary hover:underline text-sm"
                     >
-                      {product.manufacturer.website[currentLang]}
+                      {product.manufacturer.website[currentLanguage] || product.manufacturer.website.pt}
                     </a>
                   </div>
                 </div>
+
+                {/* Redes Sociais */}
+                {product.manufacturer.socialMedia && (
+                  <div className="space-y-3">
+                    <h3 className="font-medium text-foreground">Redes Sociais</h3>
+                    <div className="flex space-x-4">
+                      {product.manufacturer.socialMedia.instagram && (
+                        <a 
+                          key="instagram"
+                          href={product.manufacturer.socialMedia.instagram}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center space-x-2 text-primary hover:text-primary/80 transition-colors"
+                        >
+                          <Instagram className="h-5 w-5" />
+                          <span className="text-sm">Instagram</span>
+                        </a>
+                      )}
+                      {product.manufacturer.socialMedia.facebook && (
+                        <a 
+                          key="facebook"
+                          href={product.manufacturer.socialMedia.facebook}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center space-x-2 text-primary hover:text-primary/80 transition-colors"
+                        >
+                          <Facebook className="h-5 w-5" />
+                          <span className="text-sm">Facebook</span>
+                        </a>
+                      )}
+                      {product.manufacturer.socialMedia.twitter && (
+                        <a 
+                          key="twitter"
+                          href={product.manufacturer.socialMedia.twitter}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center space-x-2 text-primary hover:text-primary/80 transition-colors"
+                        >
+                          <Twitter className="h-5 w-5" />
+                          <span className="text-sm">Twitter</span>
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
             </Card>
           </motion.div>
@@ -530,7 +664,7 @@ export default function PublicProduct() {
       <footer className="mt-12 border-t border-border bg-card/50">
         <div className="container mx-auto px-4 py-6">
           <div className="text-center text-sm text-muted-foreground">
-            <p>© 2024 PackSaaS - Sistema de Gestão de Embalagens</p>
+            <p>© 2024 qrPack - Sistema de Gestão de Embalagens</p>
           </div>
         </div>
       </footer>

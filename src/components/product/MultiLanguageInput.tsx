@@ -20,6 +20,9 @@ export function MultiLanguageInput({
 }: MultiLanguageInputProps) {
   const Component = type === 'textarea' ? Textarea : Input;
   
+  // Verificar se pelo menos um campo tem valor
+  const hasAnyValue = value.pt.trim() || value.en.trim() || value.es.trim();
+  
   return (
     <div className="space-y-3">
       <Label className="text-sm font-semibold text-foreground">
@@ -32,7 +35,7 @@ export function MultiLanguageInput({
             value={value.pt}
             onChange={(e) => onChange({ ...value, pt: e.target.value })}
             className="bg-card border-input"
-            required={required}
+            required={required && !hasAnyValue && !value.en.trim() && !value.es.trim()}
           />
         </div>
         <div className="space-y-1">
@@ -41,7 +44,7 @@ export function MultiLanguageInput({
             value={value.en}
             onChange={(e) => onChange({ ...value, en: e.target.value })}
             className="bg-card border-input"
-            required={required}
+            required={required && !hasAnyValue && !value.pt.trim() && !value.es.trim()}
           />
         </div>
         <div className="space-y-1">
@@ -50,7 +53,7 @@ export function MultiLanguageInput({
             value={value.es}
             onChange={(e) => onChange({ ...value, es: e.target.value })}
             className="bg-card border-input"
-            required={required}
+            required={required && !hasAnyValue && !value.pt.trim() && !value.en.trim()}
           />
         </div>
       </div>

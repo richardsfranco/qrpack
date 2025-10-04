@@ -12,6 +12,8 @@ import {
   Info
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { AppLayout } from '@/components/layout/AppLayout';
+import { ImageUpload } from '@/components/product/ImageUpload';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -21,11 +23,14 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useToast } from '@/hooks/use-toast';
 import { AVAILABLE_PLANS, AVAILABLE_LANGUAGES, COUNTRIES } from '@/types/company';
+import { supabase } from '@/lib/supabase';
+import { useAuth } from '@/contexts/AuthContext';
 
 export default function CompanySetup() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { user } = useAuth();
   const [loading, setLoading] = useState(false);
   
   const [formData, setFormData] = useState({
@@ -33,6 +38,7 @@ export default function CompanySetup() {
     name: '',
     taxId: '',
     primaryLanguage: 'pt',
+    logo: '', // Novo campo para o logotipo
     
     // Address
     zipCode: '',
@@ -111,29 +117,103 @@ export default function CompanySetup() {
       });
       return;
     }
+
+    if (!user) {
+      toast({
+        title: 'Erro de autenticação',
+        description: 'Usuário não encontrado. Faça login novamente.',
+        variant: "destructive"
+      });
+      navigate('/');
+      return;
+    }
     
     setLoading(true);
     
-    // Simulate API call
-    setTimeout(() => {
+    try {
+      // Salvar dados da empresa no Supabase
+      const companyData = {
+        user_id: user.id,
+        name: formData.name,
+        tax_id: formData.taxId,
+        primary_language: formData.primaryLanguage,
+        logo: formData.logo,
+        zip_code: formData.zipCode,
+        street: formData.street,
+        number: formData.number,
+        complement: formData.complement,
+        city: formData.city,
+        state: formData.state,
+        country: formData.country,
+        contact_email: formData.contactEmail,
+        website: formData.website,
+        social_media: formData.socialMedia,
+        plan: formData.plan,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      };
+
+      const { data, error } = await supabase
+        .from('companies')
+        .insert([companyData])
+        .select()
+        .single();
+
+      if (error) {
+        console.error('Erro ao salvar empresa:', error);
+        toast({
+          title: 'Erro ao salvar empresa',
+          description: 'Não foi possível salvar os dados da empresa. Tente novamente.',
+          variant: "destructive"
+        });
+        return;
+      }
+
+      // Atualizar o perfil do usuário com informações da empresa
+      const { error: userUpdateError } = await supabase
+        .from('user_profiles')
+        .upsert({
+          user_id: user.id,
+          full_name: user.email?.split('@')[0] || '',
+          company_name: formData.name,
+          company_id: data.id,
+          registration_step: 'completed',
+          updated_at: new Date().toISOString()
+        });
+
+      if (userUpdateError) {
+        console.error('Erro ao atualizar perfil do usuário:', userUpdateError);
+        // Não bloquear o fluxo se o perfil não for atualizado
+      }
+
       toast({
         title: t('companyRegistered'),
         description: t('welcomeToDashboard'),
       });
       navigate('/dashboard');
+      
+    } catch (error: any) {
+      console.error('Erro durante o cadastro da empresa:', error);
+      toast({
+        title: 'Erro inesperado',
+        description: 'Ocorreu um erro inesperado. Tente novamente.',
+        variant: "destructive"
+      });
+    } finally {
       setLoading(false);
-    }, 1500);
+    }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-subtle p-4">
-      <TooltipProvider>
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="max-w-4xl mx-auto"
-        >
+    <AppLayout>
+      <div className="min-h-screen bg-gradient-subtle p-4">
+        <TooltipProvider>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="max-w-4xl mx-auto"
+          >
           <div className="text-center mb-8">
             <motion.div
               initial={{ scale: 0 }}
@@ -228,6 +308,19 @@ export default function CompanySetup() {
                           ))}
                         </SelectContent>
                       </Select>
+                    </div>
+
+                    {/* Novo campo para logotipo da empresa */}
+                    <div className="space-y-2">
+                      <ImageUpload
+                        label="Logotipo da Empresa"
+                        value={formData.logo}
+                        onChange={(value) => handleInputChange('logo', value || '')}
+                        required={false}
+                      />
+                      <p className="text-sm text-muted-foreground">
+                        Adicione o logotipo da sua empresa. Recomendamos uma imagem quadrada com pelo menos 200x200 pixels.
+                      </p>
                     </div>
                   </CardContent>
                 </TabsContent>
@@ -601,5 +694,6 @@ export default function CompanySetup() {
         </motion.div>
       </TooltipProvider>
     </div>
+    </AppLayout>
   );
 }

@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { Package, Plus, Search, Filter, QrCode, Edit, Trash2 } from 'lucide-react';
+import { Package, Plus, Search, Filter, QrCode, Edit, Trash2, Copy, Download } from 'lucide-react';
+import { LocalizedText } from '@/types/product';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -13,54 +14,175 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { QRCodeSVG } from 'qrcode.react';
 
 export default function ProductList() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [searchTerm, setSearchTerm] = useState('');
+  const currentLanguage = i18n.language as keyof LocalizedText;
+  const [showQRModal, setShowQRModal] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<any>(null);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [productToDelete, setProductToDelete] = useState<any>(null);
+
+  const handleDuplicateProduct = (product: any) => {
+    // Armazenar dados do produto para duplicação no localStorage
+    const productToDuplicate = {
+      ...product,
+      name: {
+        pt: `${product.name.pt} - Cópia`,
+        en: `${product.name.en} - Copy`,
+        es: `${product.name.es} - Copia`
+      }
+    };
+    localStorage.setItem('productToDuplicate', JSON.stringify(productToDuplicate));
+    
+    // Navegar para o formulário de novo produto
+    window.location.href = '/products/new?duplicate=true';
+  };
+
+  const handleShowQRCode = (product: any) => {
+    setSelectedProduct(product);
+    setShowQRModal(true);
+  };
+
+  const handleDownloadQRCode = () => {
+    if (!selectedProduct) return;
+    
+    const svg = document.querySelector('#qr-code-svg');
+    if (svg) {
+      const svgData = new XMLSerializer().serializeToString(svg);
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+      
+      img.onload = () => {
+        canvas.width = img.width;
+        canvas.height = img.height;
+        ctx?.drawImage(img, 0, 0);
+        
+        const pngFile = canvas.toDataURL('image/png');
+        const downloadLink = document.createElement('a');
+        downloadLink.download = `qr-code-${selectedProduct.name[currentLanguage] || selectedProduct.name.pt}.png`;
+        downloadLink.href = pngFile;
+        downloadLink.click();
+      };
+      
+      img.src = 'data:image/svg+xml;base64,' + btoa(svgData);
+    }
+  };
+
+  const getProductUrl = (productId: string) => {
+    return `${window.location.origin}/product/${productId}`;
+  };
+
+  const handleDeleteProduct = (product: any) => {
+    setProductToDelete(product);
+    setShowDeleteModal(true);
+  };
+
+  const confirmDeleteProduct = () => {
+    if (productToDelete) {
+      // Aqui seria implementada a lógica real de exclusão
+      // Por enquanto, apenas simularemos removendo do array local
+      console.log(`Produto ${productToDelete.name[currentLanguage] || productToDelete.name.pt} excluído`);
+      
+      // Fechar modal e limpar estado
+      setShowDeleteModal(false);
+      setProductToDelete(null);
+      
+      // Aqui você poderia adicionar uma notificação de sucesso
+      // toast.success('Produto excluído com sucesso!');
+    }
+  };
+
+  const cancelDeleteProduct = () => {
+    setShowDeleteModal(false);
+    setProductToDelete(null);
+  };
+  
+  // Simular sessão da empresa
+  useEffect(() => {
+    localStorage.setItem('companySession', 'true');
+  }, []);
   
   // Mock data
   const products = [
     {
       id: '1',
-      name: 'Biscoito Integral',
+      name: {
+        pt: 'Biscoito Integral',
+        en: 'Whole Grain Cookie',
+        es: 'Galleta Integral'
+      },
       category: 'Alimentos',
+      gramature: '200g',
       date: '2024-01-15',
       qrGenerated: true,
     },
     {
       id: '2',
-      name: 'Cereal Matinal',
+      name: {
+        pt: 'Cereal Matinal',
+        en: 'Morning Cereal',
+        es: 'Cereal Matutino'
+      },
       category: 'Alimentos',
+      gramature: '500g',
       date: '2024-01-14',
       qrGenerated: true,
     },
     {
       id: '3',
-      name: 'Barra de Proteína',
+      name: {
+        pt: 'Barra de Proteína',
+        en: 'Protein Bar',
+        es: 'Barra de Proteína'
+      },
       category: 'Suplementos',
+      gramature: '60g',
       date: '2024-01-13',
       qrGenerated: false,
     },
     {
       id: '4',
-      name: 'Suco Natural',
+      name: {
+        pt: 'Suco Natural',
+        en: 'Natural Juice',
+        es: 'Jugo Natural'
+      },
       category: 'Bebidas',
+      gramature: '1L',
       date: '2024-01-12',
       qrGenerated: true,
     },
     {
       id: '5',
-      name: 'Granola Premium',
+      name: {
+        pt: 'Granola Premium',
+        en: 'Premium Granola',
+        es: 'Granola Premium'
+      },
       category: 'Alimentos',
+      gramature: '300g',
       date: '2024-01-11',
       qrGenerated: false,
     },
   ];
   
-  const filteredProducts = products.filter(product =>
-    product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    product.category.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredProducts = products.filter(product => {
+    const productName = product.name[currentLanguage] || product.name.pt || '';
+    return productName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+           product.category.toLowerCase().includes(searchTerm.toLowerCase());
+  });
   
   return (
     <AppLayout>
@@ -128,26 +250,55 @@ export default function ProductList() {
                   )}
                 </div>
                 
-                <h3 className="font-semibold text-lg mb-1">{product.name}</h3>
+                <div className="mb-1">
+                  <h3 className="font-semibold text-lg inline">{product.name[currentLanguage] || product.name.pt}</h3>
+                  {product.gramature && (
+                    <span className="ml-2 px-2 py-1 text-xs font-medium bg-primary/10 text-primary rounded-full">
+                      {product.gramature}
+                    </span>
+                  )}
+                </div>
                 <p className="text-sm text-muted-foreground mb-4">{product.category}</p>
                 
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-muted-foreground">{product.date}</span>
                   
                   <div className="flex space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <Button 
+                      variant="ghost" 
+                      size="sm"
+                      onClick={() => handleShowQRCode(product)}
+                      title="Visualizar QR Code"
+                    >
+                      <QrCode className="h-4 w-4" />
+                    </Button>
+                    <Button 
+                      variant="ghost" 
+                      size="sm"
+                      onClick={() => handleDuplicateProduct(product)}
+                      title="Duplicar produto"
+                    >
+                      <Copy className="h-4 w-4" />
+                    </Button>
                     <Link to={`/products/${product.id}/edit`}>
-                      <Button variant="ghost" size="sm">
+                      <Button variant="ghost" size="sm" title="Editar produto">
                         <Edit className="h-4 w-4" />
                       </Button>
                     </Link>
-                    <Button variant="ghost" size="sm" className="text-destructive">
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      className="text-destructive" 
+                      title="Excluir produto"
+                      onClick={() => handleDeleteProduct(product)}
+                    >
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
                 </div>
                 
                 <div className="mt-4 pt-4 border-t border-border">
-                  <Link to={`/product/${product.id}`}>
+                  <Link to={`/product/${product.id}?preview=true`}>
                     <Button variant="outline" className="w-full" size="sm">
                       Visualizar Página Pública
                     </Button>
@@ -174,6 +325,70 @@ export default function ProductList() {
           </Card>
         )}
       </div>
+
+      {/* Modal de QR Code */}
+      <Dialog open={showQRModal} onOpenChange={setShowQRModal}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>QR Code do Produto</DialogTitle>
+            <DialogDescription>
+              {selectedProduct && (selectedProduct.name[currentLanguage] || selectedProduct.name.pt)}
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="flex justify-center py-6">
+            {selectedProduct && (
+              <QRCodeSVG
+                id="qr-code-svg"
+                value={getProductUrl(selectedProduct.id)}
+                size={200}
+                level="M"
+                includeMargin={true}
+              />
+            )}
+          </div>
+          
+          <DialogFooter className="flex justify-between">
+            <Button variant="outline" onClick={() => setShowQRModal(false)}>
+              Fechar
+            </Button>
+            <Button onClick={handleDownloadQRCode} className="bg-gradient-primary hover:opacity-90">
+              <Download className="h-4 w-4 mr-2" />
+              Baixar QR Code
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal de Confirmação de Exclusão */}
+      <Dialog open={showDeleteModal} onOpenChange={setShowDeleteModal}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Confirmar Exclusão</DialogTitle>
+            <DialogDescription>
+              Tem certeza que deseja excluir este produto?
+              {productToDelete && (
+                <span className="block mt-2 font-medium text-foreground">
+                  "{productToDelete.name[currentLanguage] || productToDelete.name.pt}"
+                </span>
+              )}
+            </DialogDescription>
+          </DialogHeader>
+          
+          <DialogFooter className="flex justify-end space-x-2">
+            <Button variant="outline" onClick={cancelDeleteProduct}>
+              Cancelar
+            </Button>
+            <Button 
+              variant="destructive" 
+              onClick={confirmDeleteProduct}
+              className="bg-destructive hover:bg-destructive/90"
+            >
+              Confirmar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </AppLayout>
   );
 }

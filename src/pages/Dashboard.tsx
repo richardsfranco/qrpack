@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { useEffect } from 'react';
 import { Package, Plus, BarChart3, QrCode } from 'lucide-react';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { Card } from '@/components/ui/card';
@@ -8,6 +9,11 @@ import { Button } from '@/components/ui/button';
 
 export default function Dashboard() {
   const { t } = useTranslation();
+  
+  // Simular sessão da empresa
+  useEffect(() => {
+    localStorage.setItem('companySession', 'true');
+  }, []);
   
   const stats = [
     { label: 'Produtos Cadastrados', value: '12', icon: Package, color: 'text-primary' },
@@ -97,7 +103,7 @@ export default function Dashboard() {
                 </div>
                 <div className="text-right">
                   <p className="text-sm text-muted-foreground">{product.date}</p>
-                  <Link to={`/products/${product.id}`}>
+                  <Link to={`/product/${product.id}`}>
                     <Button variant="ghost" size="sm" className="mt-1">
                       Visualizar
                     </Button>

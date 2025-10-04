@@ -17,23 +17,36 @@ export interface Recipe {
   image?: string;
 }
 
+export interface Manufacturer {
+  name: LocalizedText;
+  address: LocalizedText;
+  website: LocalizedText;
+  logo?: string;
+  taxId?: string; // CNPJ do fabricante (para produtos terceirizados)
+  isCompanyData?: boolean; // Indica se está usando dados da empresa cadastrada
+  socialMedia?: {
+    instagram?: string;
+    facebook?: string;
+    twitter?: string;
+  };
+}
+
 export interface Product {
   id: string;
   name: LocalizedText;
   category: string;
+  gramature?: string; // Gramatura da embalagem (ex: "250g", "500ml", "1kg")
   productImage?: string;
   netWeight: LocalizedText;
-  nutritionalInfo: LocalizedText;
+  nutritionalInfo?: LocalizedText; // URLs das imagens das tabelas nutricionais por idioma
   ingredients: LocalizedText;
   allergens: LocalizedText;
   warningText: LocalizedText;
   warningImage?: string;
   recipe?: Recipe;
   assemblySteps: AssemblyStep[];
-  manufacturerName: LocalizedText;
-  manufacturerAddress: LocalizedText;
-  manufacturerWebsite: LocalizedText;
+  manufacturer: Manufacturer;
   qrCode?: string;
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt?: Date;
+  updatedAt?: Date;
 }

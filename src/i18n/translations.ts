@@ -42,21 +42,21 @@ export const translations = {
       warningImage: "Imagem de advertência",
       
       // Recipe
-      relatedRecipe: "Receita Relacionada",
+      relatedRecipe: "Receita",
       recipeTitle: "Título da Receita",
       recipeIngredients: "Ingredientes da Receita",
       recipeInstructions: "Modo de Preparo",
       recipeImage: "Imagem da Receita",
       
       // Assembly
-      assemblySteps: "Modo de Preparo / Montagem",
+      assemblySteps: "Modo de Preparo",
       addStep: "Adicionar Etapa",
       stepText: "Texto da etapa",
       stepImage: "Imagem ilustrativa",
       step: "Etapa",
       
       // Manufacturer
-      manufacturerInfo: "Informação do Fabricante",
+      manufacturerInfo: "Produzido por",
       manufacturerName: "Nome do fabricante",
       address: "Endereço",
       website: "Site / Contato",
@@ -184,21 +184,21 @@ export const translations = {
       warningImage: "Warning image",
       
       // Recipe
-      relatedRecipe: "Related Recipe",
+      relatedRecipe: "Recipe",
       recipeTitle: "Recipe Title",
       recipeIngredients: "Recipe Ingredients",
       recipeInstructions: "Instructions",
       recipeImage: "Recipe Image",
       
       // Assembly
-      assemblySteps: "Preparation / Assembly Instructions",
+      assemblySteps: "Preparation Instructions",
       addStep: "Add Step",
       stepText: "Step text",
       stepImage: "Illustrative image",
       step: "Step",
       
       // Manufacturer
-      manufacturerInfo: "Manufacturer Information",
+      manufacturerInfo: "Produced by",
       manufacturerName: "Manufacturer name",
       address: "Address",
       website: "Website / Contact",
@@ -326,21 +326,21 @@ export const translations = {
       warningImage: "Imagen de advertencia",
       
       // Recipe
-      relatedRecipe: "Receta Relacionada",
+      relatedRecipe: "Receta",
       recipeTitle: "Título de la Receta",
       recipeIngredients: "Ingredientes de la Receta",
       recipeInstructions: "Modo de Preparación",
       recipeImage: "Imagen de la Receta",
       
       // Assembly
-      assemblySteps: "Modo de Preparación / Montaje",
+      assemblySteps: "Modo de Preparación",
       addStep: "Agregar Paso",
       stepText: "Texto del paso",
       stepImage: "Imagen ilustrativa",
       step: "Paso",
       
       // Manufacturer
-      manufacturerInfo: "Información del Fabricante",
+      manufacturerInfo: "Producido por",
       manufacturerName: "Nombre del fabricante",
       address: "Dirección",
       website: "Sitio web / Contacto",

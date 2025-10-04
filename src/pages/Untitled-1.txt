@@ -1,0 +1,251 @@
+
+#### Permissões Granulares
+- **users**: read, write, delete, manage
+- **companies**: read, write, delete, manage
+- **products**: read, write, delete, manage
+- **qr_codes**: read, write, delete, manage
+- **analytics**: read, write, delete, manage
+- **system**: read, write, delete, manage
+
+### 3. Proteção de Rotas
+
+#### Middleware de Segurança
+```typescript
+// Verificação automática em cada rota
+<ProtectedRoute requiredRole="admin">
+  <AdminDashboard />
+</ProtectedRoute>
+
+// Verificação de permissão específica
+<ProtectedRoute requiredPermission={{resource: "users", action: "manage"}}>
+  <UserManagement />
+</ProtectedRoute>
+```
+
+#### Redirecionamento Seguro
+- Usuários não autenticados → `/admin/login`
+- Usuários sem permissão → Página de acesso negado
+- Sessões expiradas → Login automático
+
+## Monitoramento e Auditoria
+
+### 1. Log de Auditoria Completo
+
+#### Eventos Monitorados
+- **Autenticação**: Login, logout, falhas de login
+- **Autorização**: Tentativas de acesso negado
+- **Operações**: CRUD em usuários, empresas, produtos
+- **Configurações**: Mudanças em QR codes, sistema
+- **Segurança**: Tentativas de invasão, IPs suspeitos
+
+#### Informações Capturadas
+```typescript
+interface SecurityEvent {
+  timestamp: string;      // Data/hora exata
+  userId: string;         // ID do usuário
+  userEmail: string;      // Email do usuário
+  action: string;         // Ação realizada
+  resource: string;       // Recurso acessado
+  result: string;         // Sucesso/falha
+  ipAddress: string;      // IP de origem
+  userAgent: string;      // Navegador/dispositivo
+  details: string;        // Detalhes específicos
+  riskLevel: string;      // Nível de risco
+}
+```
+
+### 2. Detecção de Ameaças
+
+#### Padrões Suspeitos
+- **Força Bruta**: Múltiplas tentativas de login falhadas
+- **IPs Maliciosos**: Acessos de localizações suspeitas
+- **Horários Anômalos**: Acessos fora do horário comercial
+- **Ações Massivas**: Operações em lote suspeitas
+
+#### Níveis de Risco
+- **Baixo**: Operações normais
+- **Médio**: Atividades incomuns
+- **Alto**: Padrões suspeitos
+- **Crítico**: Tentativas de invasão
+
+### 3. Alertas Automáticos
+
+#### Notificações Imediatas
+- Tentativas de login falhadas (>5 em 5 minutos)
+- Acessos de IPs não reconhecidos
+- Mudanças em configurações críticas
+- Operações de alto risco
+
+## Implementação de Segurança
+
+### 1. Criptografia
+
+#### Dados em Trânsito
+- **HTTPS**: Todas as comunicações criptografadas
+- **TLS 1.3**: Protocolo mais recente
+- **Certificate Pinning**: Prevenção de ataques MITM
+
+#### Dados em Repouso
+- **Senhas**: Hash com bcrypt + salt
+- **Tokens**: JWT com chaves rotativas
+- **Dados Sensíveis**: Criptografia AES-256
+
+### 2. Validação de Entrada
+
+#### Sanitização
+```typescript
+// Validação de email
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Sanitização de SQL
+const sanitizedInput = input.replace(/['"\\]/g, '');
+
+// Validação de permissões
+const hasPermission = checkPermission(resource, action);
+```
+
+#### Rate Limiting
+- **Login**: 5 tentativas por 5 minutos
+- **API**: 100 requests por minuto
+- **Operações Críticas**: 10 por minuto
+
+### 3. Proteção CSRF/XSS
+
+#### CSRF Protection
+- Tokens CSRF em formulários
+- Verificação de origem
+- Headers de segurança
+
+#### XSS Prevention
+- Sanitização de HTML
+- Content Security Policy
+- Escape de caracteres especiais
+
+## Configuração de Segurança
+
+### 1. Variáveis de Ambiente
+
+```env
+# Segurança JWT
+JWT_SECRET=sua_chave_super_secreta_aqui
+JWT_EXPIRATION=24h
+
+# Rate Limiting
+RATE_LIMIT_WINDOW=900000  # 15 minutos
+RATE_LIMIT_MAX=5          # 5 tentativas
+
+# Segurança de Sessão
+SESSION_SECRET=outra_chave_secreta
+SESSION_TIMEOUT=3600000   # 1 hora
+
+# Monitoramento
+SECURITY_LOG_LEVEL=info
+ALERT_EMAIL=admin@empresa.com
+```
+
+### 2. Headers de Segurança
+
+```typescript
+// Configuração de headers seguros
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('X-XSS-Protection', '1; mode=block');
+  res.setHeader('Strict-Transport-Security', 'max-age=31536000');
+  res.setHeader('Content-Security-Policy', "default-src 'self'");
+  next();
+});
+```
+
+## Procedimentos de Emergência
+
+### 1. Resposta a Incidentes
+
+#### Detecção
+1. Monitoramento automático detecta anomalia
+2. Alerta enviado para equipe de segurança
+3. Análise inicial do incidente
+
+#### Contenção
+1. Bloqueio imediato de IPs suspeitos
+2. Suspensão de contas comprometidas
+3. Isolamento de sistemas afetados
+
+#### Recuperação
+1. Análise forense do incidente
+2. Correção de vulnerabilidades
+3. Restauração de serviços seguros
+
+### 2. Backup de Segurança
+
+#### Dados Críticos
+- Configurações de usuários
+- Logs de auditoria
+- Configurações de sistema
+- Chaves de criptografia
+
+#### Frequência
+- **Diário**: Dados de usuários
+- **Semanal**: Configurações completas
+- **Mensal**: Arquivos históricos
+
+## Compliance e Regulamentações
+
+### 1. LGPD (Lei Geral de Proteção de Dados)
+
+#### Princípios Implementados
+- **Minimização**: Coleta apenas dados necessários
+- **Transparência**: Usuários sabem quais dados são coletados
+- **Segurança**: Proteção adequada dos dados
+- **Responsabilização**: Logs de todas as operações
+
+#### Direitos dos Usuários
+- Acesso aos próprios dados
+- Correção de informações
+- Exclusão de dados (direito ao esquecimento)
+- Portabilidade de dados
+
+### 2. Padrões de Segurança
+
+#### ISO 27001
+- Gestão de segurança da informação
+- Controles de acesso
+- Gestão de incidentes
+- Continuidade de negócios
+
+#### OWASP Top 10
+- Proteção contra vulnerabilidades conhecidas
+- Testes de segurança regulares
+- Atualizações de segurança
+- Treinamento da equipe
+
+## Manutenção de Segurança
+
+### 1. Atualizações Regulares
+
+#### Dependências
+- Verificação semanal de vulnerabilidades
+- Atualização automática de patches críticos
+- Testes de regressão pós-atualização
+
+#### Políticas
+- Revisão trimestral de permissões
+- Auditoria semestral de segurança
+- Treinamento anual da equipe
+
+### 2. Testes de Penetração
+
+#### Frequência
+- **Mensal**: Testes automatizados
+- **Trimestral**: Testes manuais
+- **Anual**: Auditoria externa
+
+#### Escopo
+- Autenticação e autorização
+- Injeção de código
+- Configurações de segurança
+- Engenharia social
+
+## Credenciais de Demonstração
+
+### Acesso Administrativo
