@@ -1,0 +1,19 @@
+{
+  "signIn": "Iniciar Sesión",
+  "email": "Correo Electrónico",
+  "password": "Contraseña",
+  "forgotPassword": "¿Olvidaste tu contraseña?",
+  "dontHaveAccount": "¿No tienes una cuenta?",
+  "signUp": "Registrarse",
+  "signInToYourAccount": "Inicia sesión en tu cuenta",
+  "signInSuccess": "¡Inicio de sesión exitoso!",
+  "welcomeBack": "¡Bienvenido de vuelta!",
+  "invalidCredentials": "Credenciales inválidas. Por favor, inténtalo de nuevo.",
+  "accountCreated": "¡Cuenta creada exitosamente!",
+  "accountCreatedDescription": "Tu cuenta ha sido creada. Ahora puedes configurar tu empresa.",
+  "confirmPassword": "Confirmar Contraseña",
+  "createAccount": "Crear Cuenta",
+  "alreadyHaveAccount": "¿Ya tienes una cuenta?",
+  "passwordsDoNotMatch": "Las contraseñas no coinciden",
+  "createYourAccount": "Crea tu cuenta"
+}

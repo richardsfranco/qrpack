@@ -1,0 +1,17 @@
+{
+  "adminPanel": "Panel Administrativo",
+  "restrictedAccess": "Acceso restringido para administradores",
+  "email": "Correo electrónico",
+  "password": "Contraseña",
+  "signIn": "Iniciar sesión",
+  "signingIn": "Iniciando sesión...",
+  "loginSuccess": "Inicio de sesión exitoso",
+  "welcomeToAdminPanel": "¡Bienvenido al panel administrativo!",
+  "incorrectCredentials": "Correo electrónico o contraseña incorrectos",
+  "serverError": "Error interno del servidor. Inténtelo de nuevo.",
+  "demoCredentials": "Credenciales de Demostración:",
+  "demoEmail": "admin@qrpack.com",
+  "demoPassword": "admin123",
+  "securityNotice": "Sistema protegido por autenticación de dos factores y cifrado avanzado",
+  "emailPlaceholder": "admin@ejemplo.com"
+}

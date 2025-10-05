@@ -1,0 +1,12 @@
+{
+  "signUp": "Sign Up",
+  "email": "Email",
+  "password": "Password",
+  "confirmPassword": "Confirm Password",
+  "alreadyHaveAccount": "Already have an account?",
+  "signIn": "Sign In",
+  "createYourAccount": "Create your account",
+  "passwordsDoNotMatch": "Passwords do not match.",
+  "signUpSuccess": "Sign up successful!",
+  "welcome": "Welcome!"
+}

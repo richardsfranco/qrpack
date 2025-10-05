@@ -1,0 +1,12 @@
+{
+  "signIn": "Sign In",
+  "email": "Email",
+  "password": "Password",
+  "forgotPassword": "Forgot password?",
+  "dontHaveAccount": "Don't have an account?",
+  "signUp": "Sign Up",
+  "signInToYourAccount": "Sign in to your account",
+  "signInSuccess": "Sign in successful!",
+  "welcomeBack": "Welcome back!",
+  "invalidCredentials": "Invalid credentials. Please try again."
+}

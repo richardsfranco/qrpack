@@ -1,0 +1,12 @@
+{
+  "signUp": "Cadastre-se",
+  "email": "E-mail",
+  "password": "Senha",
+  "confirmPassword": "Confirmar Senha",
+  "alreadyHaveAccount": "Já tem uma conta?",
+  "signIn": "Entrar",
+  "createYourAccount": "Crie sua conta",
+  "passwordsDoNotMatch": "As senhas não coincidem.",
+  "signUpSuccess": "Cadastro bem-sucedido!",
+  "welcome": "Bem-vindo!"
+}
