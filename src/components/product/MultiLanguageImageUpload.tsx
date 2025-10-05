@@ -1,8 +1,9 @@
-import { useState } from 'react';
-import { Upload, X } from 'lucide-react';
+import React, { useState } from 'react';
+import { Upload, X, Eye } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { LocalizedText } from '@/types/product';
 
 interface MultiLanguageImageUploadProps {
@@ -18,6 +19,7 @@ export function MultiLanguageImageUpload({
   onChange,
   required = false
 }: MultiLanguageImageUploadProps) {
+  const { t } = useTranslation();
   const [previews, setPreviews] = useState<LocalizedText>(value || { pt: '', en: '', es: '' });
   
   const handleFileChange = (lang: 'pt' | 'en' | 'es', e: React.ChangeEvent<HTMLInputElement>) => {
@@ -92,7 +94,7 @@ export function MultiLanguageImageUpload({
                   className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-lg bg-gradient-card hover:bg-muted transition-colors"
                 >
                   <Upload className="h-6 w-6 text-muted-foreground mb-2" />
-                  <span className="text-xs text-muted-foreground">Carregar</span>
+                  <span className="text-xs text-muted-foreground">{t('common:upload')}</span>
                 </motion.div>
               </label>
             )}

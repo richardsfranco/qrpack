@@ -8,6 +8,8 @@ interface MultiLanguageInputProps {
   value: LocalizedText;
   onChange: (value: LocalizedText) => void;
   type?: 'input' | 'textarea';
+  isTextarea?: boolean;
+  rows?: number;
   required?: boolean;
 }
 
@@ -16,9 +18,11 @@ export function MultiLanguageInput({
   value,
   onChange,
   type = 'input',
+  isTextarea = false,
+  rows = 4,
   required = false
 }: MultiLanguageInputProps) {
-  const Component = type === 'textarea' ? Textarea : Input;
+  const Component = (type === 'textarea' || isTextarea) ? Textarea : Input;
   
   // Verificar se pelo menos um campo tem valor
   const hasAnyValue = value.pt.trim() || value.en.trim() || value.es.trim();
@@ -35,6 +39,7 @@ export function MultiLanguageInput({
             value={value.pt}
             onChange={(e) => onChange({ ...value, pt: e.target.value })}
             className="bg-card border-input"
+            rows={(type === 'textarea' || isTextarea) ? rows : undefined}
             required={required && !hasAnyValue && !value.en.trim() && !value.es.trim()}
           />
         </div>
@@ -44,6 +49,7 @@ export function MultiLanguageInput({
             value={value.en}
             onChange={(e) => onChange({ ...value, en: e.target.value })}
             className="bg-card border-input"
+            rows={(type === 'textarea' || isTextarea) ? rows : undefined}
             required={required && !hasAnyValue && !value.pt.trim() && !value.es.trim()}
           />
         </div>
@@ -53,6 +59,7 @@ export function MultiLanguageInput({
             value={value.es}
             onChange={(e) => onChange({ ...value, es: e.target.value })}
             className="bg-card border-input"
+            rows={(type === 'textarea' || isTextarea) ? rows : undefined}
             required={required && !hasAnyValue && !value.pt.trim() && !value.en.trim()}
           />
         </div>

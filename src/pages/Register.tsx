@@ -8,14 +8,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { authHelpers } from '@/lib/supabase';
-import { useAuth } from '@/contexts/AuthContext';
 
 export default function Register() {
-  const { t } = useTranslation();
+  const { t } = useTranslation(['register', 'common']);
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { login } = useAuth();
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -28,17 +25,8 @@ export default function Register() {
     
     if (formData.password !== formData.confirmPassword) {
       toast({
-        title: t('passwordMismatch'),
-        description: t('passwordMismatchMessage'),
-        variant: "destructive"
-      });
-      return;
-    }
-
-    if (formData.password.length < 6) {
-      toast({
-        title: 'Senha muito curta',
-        description: 'A senha deve ter pelo menos 6 caracteres',
+        title: t('login:passwordsDoNotMatch'),
+        description: t('common:fillAllRequiredFields'),
         variant: "destructive"
       });
       return;
@@ -46,55 +34,15 @@ export default function Register() {
     
     setLoading(true);
     
-    try {
-      // Criar usuário no Supabase
-      const { data, error } = await authHelpers.signUp(formData.email, formData.password, {
-        full_name: '',
-        company_name: '',
-        registration_step: 'company_setup'
-      });
-      
-      if (error) {
-        console.error('Erro no registro:', error);
-        toast({
-          title: 'Erro no cadastro',
-          description: error.message === 'User already registered' 
-            ? 'Este email já está cadastrado. Tente fazer login.'
-            : 'Erro ao criar conta. Tente novamente.',
-          variant: "destructive"
-        });
-        return;
-      }
-      
-      if (data.user) {
-        // Se o usuário foi criado com sucesso, fazer login automaticamente
-        const loginSuccess = await login(formData.email, formData.password);
-        
-        if (loginSuccess) {
-          toast({
-            title: t('accountCreated'),
-            description: t('redirectingToSetup'),
-          });
-          navigate('/company-setup');
-        } else {
-          toast({
-            title: 'Conta criada',
-            description: 'Conta criada com sucesso! Faça login para continuar.',
-          });
-          navigate('/');
-        }
-      }
-      
-    } catch (error: any) {
-      console.error('Erro durante o registro:', error);
+    // Simulate registration
+    setTimeout(() => {
       toast({
-        title: 'Erro no cadastro',
-        description: 'Erro inesperado. Tente novamente.',
-        variant: "destructive"
+        title: t('login:accountCreated'),
+        description: t('login:accountCreatedDescription'),
       });
-    } finally {
+      navigate('/company-setup');
       setLoading(false);
-    }
+    }, 1000);
   };
   
   return (
@@ -118,20 +66,20 @@ export default function Register() {
             qrPack
           </h1>
           <p className="text-muted-foreground mt-2">
-            Crie sua conta empresarial
+            {t('login:createYourAccount')}
           </p>
         </div>
         
         <Card className="p-6 shadow-lg bg-card/95 backdrop-blur">
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email">{t('email')}</Label>
+              <Label htmlFor="email">{t('login:email')}</Label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   id="email"
                   type="email"
-                  placeholder="empresa@exemplo.com"
+                  placeholder={t('common:emailPlaceholder')}
                   value={formData.email}
                   onChange={(e) => setFormData({...formData, email: e.target.value})}
                   className="pl-10"
@@ -141,7 +89,7 @@ export default function Register() {
             </div>
             
             <div className="space-y-2">
-              <Label htmlFor="password">{t('password')}</Label>
+              <Label htmlFor="password">{t('login:password')}</Label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
@@ -157,7 +105,7 @@ export default function Register() {
             </div>
             
             <div className="space-y-2">
-              <Label htmlFor="confirmPassword">{t('confirmPassword')}</Label>
+              <Label htmlFor="confirmPassword">{t('login:confirmPassword')}</Label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
@@ -177,14 +125,14 @@ export default function Register() {
               className="w-full bg-gradient-primary hover:opacity-90 transition-opacity"
               disabled={loading}
             >
-              {loading ? 'Criando conta...' : t('signUp')}
+              {loading ? t('common:loading') : t('login:createAccount')}
             </Button>
           </form>
           
           <div className="mt-6 text-center text-sm">
-            <span className="text-muted-foreground">{t('alreadyHaveAccount')}</span>{' '}
+            <span className="text-muted-foreground">{t('login:alreadyHaveAccount')}</span>{' '}
             <Link to="/" className="text-primary hover:underline font-medium">
-              {t('signIn')}
+              {t('login:signIn')}
             </Link>
           </div>
         </Card>

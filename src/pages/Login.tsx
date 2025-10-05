@@ -10,7 +10,7 @@ import { Card } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 
 export default function Login() {
-  const { t } = useTranslation();
+  const { t } = useTranslation(['login', 'common']);
   const navigate = useNavigate();
   const { toast } = useToast();
   const [email, setEmail] = useState('');
@@ -24,8 +24,8 @@ export default function Login() {
     // Simulate login
     setTimeout(() => {
       toast({
-        title: "Login realizado!",
-        description: "Bem-vindo ao qrPack",
+        title: t('login:signInSuccess'),
+        description: t('login:welcomeBack'),
       });
       navigate('/dashboard');
       setLoading(false);
@@ -53,20 +53,20 @@ export default function Login() {
             qrPack
           </h1>
           <p className="text-muted-foreground mt-2">
-            Sistema de Gestão de Embalagens
+            {t('common:packagingManagementSystem')}
           </p>
         </div>
         
         <Card className="p-6 shadow-lg bg-card/95 backdrop-blur">
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email">{t('email')}</Label>
+              <Label htmlFor="email">{t('login:email')}</Label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   id="email"
                   type="email"
-                  placeholder="empresa@exemplo.com"
+                  placeholder={t('common:emailPlaceholder')}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="pl-10"
@@ -76,7 +76,7 @@ export default function Login() {
             </div>
             
             <div className="space-y-2">
-              <Label htmlFor="password">{t('password')}</Label>
+              <Label htmlFor="password">{t('login:password')}</Label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
@@ -96,7 +96,7 @@ export default function Login() {
                 to="/forgot-password"
                 className="text-sm text-primary hover:underline"
               >
-                {t('forgotPassword')}
+                {t('login:forgotPassword')}
               </Link>
             </div>
             
@@ -105,14 +105,14 @@ export default function Login() {
               className="w-full bg-gradient-primary hover:opacity-90 transition-opacity"
               disabled={loading}
             >
-              {loading ? 'Entrando...' : t('signIn')}
+              {loading ? t('common:loading') : t('login:signIn')}
             </Button>
           </form>
           
           <div className="mt-6 text-center text-sm">
-            <span className="text-muted-foreground">{t('dontHaveAccount')}</span>{' '}
+            <span className="text-muted-foreground">{t('login:dontHaveAccount')}</span>{' '}
             <Link to="/register" className="text-primary hover:underline font-medium">
-              {t('signUp')}
+              {t('login:signUp')}
             </Link>
           </div>
         </Card>

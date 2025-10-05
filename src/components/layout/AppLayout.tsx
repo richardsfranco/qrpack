@@ -26,10 +26,10 @@ export function AppLayout({ children }: AppLayoutProps) {
   const isActive = (path: string) => location.pathname === path;
   
   const navigation = [
-    { path: '/dashboard', icon: LayoutDashboard, label: t('dashboard') },
-    { path: '/products', icon: Package, label: t('products') },
-    { path: '/products/new', icon: Plus, label: t('newProduct') },
-    { path: '/company-setup', icon: Building2, label: t('company') },
+    { path: '/dashboard', icon: LayoutDashboard, label: t('common:dashboard') },
+    { path: '/products', icon: Package, label: t('common:products') },
+    { path: '/products/new', icon: Plus, label: t('common:newProduct') },
+    { path: '/company-setup', icon: Building2, label: t('common:company') },
   ];
   
   return (
@@ -99,7 +99,7 @@ export function AppLayout({ children }: AppLayoutProps) {
               <Link to="/">
                 <Button variant="outline" size="sm" className="flex items-center space-x-1">
                   <LogOut className="h-4 w-4" />
-                  <span className="hidden sm:inline">{t('signOut')}</span>
+                  <span className="hidden sm:inline">{t('common:signOut')}</span>
                 </Button>
               </Link>
             </div>

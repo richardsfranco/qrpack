@@ -3,6 +3,7 @@ import { Upload, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 
 interface ImageUploadProps {
   label: string;
@@ -12,6 +13,7 @@ interface ImageUploadProps {
 }
 
 export function ImageUpload({ label, value, onChange, required = false }: ImageUploadProps) {
+  const { t } = useTranslation();
   const [preview, setPreview] = useState<string | undefined>(value);
   
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -74,8 +76,8 @@ export function ImageUpload({ label, value, onChange, required = false }: ImageU
             className="flex flex-col items-center justify-center w-full h-48 border-2 border-dashed border-border rounded-lg bg-gradient-card hover:bg-muted transition-colors"
           >
             <Upload className="h-10 w-10 text-muted-foreground mb-3" />
-            <span className="text-sm text-muted-foreground">Clique para carregar</span>
-            <span className="text-xs text-muted-foreground mt-1">PNG, JPG, GIF até 10MB</span>
+            <span className="text-sm text-muted-foreground">{t('common:clickToUpload')}</span>
+            <span className="text-xs text-muted-foreground mt-1">{t('common:fileFormats')}</span>
           </motion.div>
         </label>
       )}

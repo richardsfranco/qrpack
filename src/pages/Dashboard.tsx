@@ -8,7 +8,7 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 
 export default function Dashboard() {
-  const { t } = useTranslation();
+  const { t } = useTranslation(['common', 'dashboard']);
   
   // Simular sessão da empresa
   useEffect(() => {
@@ -16,9 +16,9 @@ export default function Dashboard() {
   }, []);
   
   const stats = [
-    { label: 'Produtos Cadastrados', value: '12', icon: Package, color: 'text-primary' },
-    { label: 'QR Codes Gerados', value: '45', icon: QrCode, color: 'text-accent' },
-    { label: 'Visualizações', value: '1.2k', icon: BarChart3, color: 'text-green-500' },
+    { label: t('dashboard:registeredProducts'), value: '12', icon: Package, color: 'text-primary' },
+    { label: t('dashboard:generatedQRCodes'), value: '45', icon: QrCode, color: 'text-accent' },
+    { label: t('dashboard:views'), value: '1.2k', icon: BarChart3, color: 'text-green-500' },
   ];
   
   const recentProducts = [
@@ -32,15 +32,15 @@ export default function Dashboard() {
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-foreground">{t('dashboard')}</h1>
+            <h1 className="text-3xl font-bold text-foreground">{t('common:dashboard')}</h1>
             <p className="text-muted-foreground mt-1">
-              Gerencie suas embalagens e QR codes
+              {t('dashboard:managePackagingAndQRCodes')}
             </p>
           </div>
           <Link to="/products/new">
             <Button className="bg-gradient-primary hover:opacity-90">
               <Plus className="h-4 w-4 mr-2" />
-              {t('newProduct')}
+              {t('common:newProduct')}
             </Button>
           </Link>
         </div>
@@ -75,10 +75,10 @@ export default function Dashboard() {
         {/* Recent Products */}
         <Card className="p-6 bg-gradient-card">
           <div className="flex justify-between items-center mb-4">
-            <h2 className="text-xl font-semibold">Produtos Recentes</h2>
+            <h2 className="text-xl font-semibold">{t('dashboard:recentProducts')}</h2>
             <Link to="/products">
               <Button variant="outline" size="sm">
-                Ver todos
+                {t('common:viewAll')}
               </Button>
             </Link>
           </div>
@@ -103,9 +103,9 @@ export default function Dashboard() {
                 </div>
                 <div className="text-right">
                   <p className="text-sm text-muted-foreground">{product.date}</p>
-                  <Link to={`/product/${product.id}`}>
+                  <Link to={`/products/${product.id}`}>
                     <Button variant="ghost" size="sm" className="mt-1">
-                      Visualizar
+                      {t('common:view')}
                     </Button>
                   </Link>
                 </div>
