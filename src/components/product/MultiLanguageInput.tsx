@@ -11,6 +11,7 @@ interface MultiLanguageInputProps {
   isTextarea?: boolean;
   rows?: number;
   required?: boolean;
+  error?: string;
 }
 
 export function MultiLanguageInput({
@@ -20,7 +21,8 @@ export function MultiLanguageInput({
   type = 'input',
   isTextarea = false,
   rows = 4,
-  required = false
+  required = false,
+  error
 }: MultiLanguageInputProps) {
   const Component = (type === 'textarea' || isTextarea) ? Textarea : Input;
   
@@ -38,7 +40,7 @@ export function MultiLanguageInput({
           <Component
             value={value.pt}
             onChange={(e) => onChange({ ...value, pt: e.target.value })}
-            className="bg-card border-input"
+            className={`bg-card border-input ${error ? 'border-red-500' : ''}`}
             rows={(type === 'textarea' || isTextarea) ? rows : undefined}
             required={required && !hasAnyValue && !value.en.trim() && !value.es.trim()}
           />
@@ -48,7 +50,7 @@ export function MultiLanguageInput({
           <Component
             value={value.en}
             onChange={(e) => onChange({ ...value, en: e.target.value })}
-            className="bg-card border-input"
+            className={`bg-card border-input ${error ? 'border-red-500' : ''}`}
             rows={(type === 'textarea' || isTextarea) ? rows : undefined}
             required={required && !hasAnyValue && !value.pt.trim() && !value.es.trim()}
           />
@@ -58,12 +60,15 @@ export function MultiLanguageInput({
           <Component
             value={value.es}
             onChange={(e) => onChange({ ...value, es: e.target.value })}
-            className="bg-card border-input"
+            className={`bg-card border-input ${error ? 'border-red-500' : ''}`}
             rows={(type === 'textarea' || isTextarea) ? rows : undefined}
             required={required && !hasAnyValue && !value.pt.trim() && !value.en.trim()}
           />
         </div>
       </div>
+      {error && (
+        <p className="text-sm text-red-500 mt-1">{error}</p>
+      )}
     </div>
   );
 }

@@ -129,6 +129,6 @@ export interface ActivityLog {
   description: string;
   userId?: string;
   companyId?: string;
-  metadata?: any;
+  metadata?: Record<string, unknown>;
   timestamp: string;
 }

@@ -2,16 +2,19 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { Save, QrCode, Package, Scale, ChefHat, Settings, Building, ArrowRight, ArrowLeft, Info } from 'lucide-react';
+import { Save, QrCode, Package, Scale, ChefHat, Settings, Building, ArrowRight, ArrowLeft, Info, AlertCircle } from 'lucide-react';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import { Product, LocalizedText } from '@/types/product';
 import { Company } from '@/types/company';
 import { QRCodeSVG } from 'qrcode.react';
+import { useFormValidation } from '@/hooks/useFormValidation';
+import { productSchema, validateProduct } from '@/lib/validation';
 
 // Importando os novos componentes de aba
 import { BasicDataTab } from '@/components/product/form/BasicDataTab';
@@ -26,6 +29,22 @@ export default function ProductForm() {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState('basic');
+  
+  // Hook de validação
+  const {
+    errors,
+    isValid,
+    hasErrors,
+    validate,
+    validateField,
+    clearErrors,
+    clearFieldError,
+    getFieldError,
+  } = useFormValidation({
+    schema: productSchema,
+    validateOnChange: false,
+    validateOnBlur: true,
+  });
 
   const emptyLocalizedText: LocalizedText = { pt: '', en: '', es: '' };
   const tabOrder = ['basic', 'legal', 'recipe', 'assembly', 'manufacturer'];
@@ -45,9 +64,9 @@ export default function ProductForm() {
     warningText: emptyLocalizedText,
     assemblySteps: [],
     manufacturer: {
-      name: '',
-      address: '',
-      website: '',
+      name: emptyLocalizedText,
+      address: emptyLocalizedText,
+      website: emptyLocalizedText,
       logo: '',
       taxId: '',
       isCompanyData: true
@@ -64,7 +83,7 @@ export default function ProductForm() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [showCategoryDialog, setShowCategoryDialog] = useState(false);
   const [newCategory, setNewCategory] = useState('');
-  const [useCompanyData, setUseCompanyData] = useState(true);
+  const [useCompanyData, setUseCompanyData] = useState(false);
 
   const companyData: Company = {
     id: '1', name: 'Empresa Exemplo Ltda', taxId: '12.345.678/0001-90', primaryLanguage: 'pt', zipCode: '01234-567', street: 'Rua das Indústrias', number: '123', complement: 'Galpão A', city: 'São Paulo', state: 'SP', country: 'BR', contactEmail: 'contato@empresa.com', supportEmail: 'suporte@empresa.com', website: 'www.empresa.com', plan: 'pro'
@@ -72,21 +91,43 @@ export default function ProductForm() {
 
   const loadCompanyData = () => {
     const fullAddress = `${companyData.street}, ${companyData.number}${companyData.complement ? ', ' + companyData.complement : ''} - ${companyData.city}, ${companyData.state} - CEP: ${companyData.zipCode}`;
-    setFormData(prev => ({ ...prev, manufacturer: { name: companyData.name, address: fullAddress, website: companyData.website || '', logo: '', taxId: companyData.taxId, isCompanyData: true } }));
+    
+    setFormData(prev => ({ 
+      ...prev, 
+      manufacturer: { 
+        name: { pt: companyData.name, en: '', es: '' }, 
+        address: { pt: fullAddress, en: '', es: '' }, 
+        website: { pt: companyData.website || '', en: '', es: '' }, 
+        logo: '', 
+        taxId: companyData.taxId, 
+        isCompanyData: true 
+      } 
+    }));
   };
 
   const toggleCompanyData = (useCompany: boolean) => {
     setUseCompanyData(useCompany);
+    
     if (useCompany) {
+      // Carregar dados da empresa
       loadCompanyData();
     } else {
-      setFormData(prev => ({ ...prev, manufacturer: { name: '', address: '', website: '', logo: '', taxId: '', isCompanyData: false } }));
+      // Limpar campos para entrada manual
+      setFormData(prev => ({ 
+        ...prev, 
+        manufacturer: { 
+          name: emptyLocalizedText, 
+          address: emptyLocalizedText, 
+          website: emptyLocalizedText, 
+          logo: '', 
+          taxId: '', 
+          isCompanyData: false 
+        } 
+      }));
     }
   };
 
-  useEffect(() => {
-    if (useCompanyData) loadCompanyData();
-  }, []);
+
 
   const handleAddCategory = () => {
     if (newCategory && !categories.includes(newCategory)) {
@@ -99,9 +140,31 @@ export default function ProductForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name?.pt || !formData.category) {
-      toast({ title: t('common:fillAllRequiredFields'), description: t('common:checkBasicData'), variant: "destructive" });
-      setActiveTab('basic');
+    
+    // Validação completa do formulário
+    const isFormValid = validate(formData);
+    
+    if (!isFormValid) {
+      // Encontrar a primeira aba com erro para navegar até ela
+      const errorFields = Object.keys(errors);
+      let targetTab = 'basic';
+      
+      if (errorFields.some(field => field.includes('manufacturer'))) {
+        targetTab = 'manufacturer';
+      } else if (errorFields.some(field => field.includes('recipe'))) {
+        targetTab = 'recipe';
+      } else if (errorFields.some(field => field.includes('assemblySteps'))) {
+        targetTab = 'assembly';
+      } else if (errorFields.some(field => ['allergens', 'warningText', 'nutritionalInfo'].includes(field))) {
+        targetTab = 'legal';
+      }
+      
+      setActiveTab(targetTab);
+      toast({ 
+        title: t('common:fillAllRequiredFields'), 
+        description: t('common:checkFormErrors'), 
+        variant: "destructive" 
+      });
       return;
     }
 
@@ -115,6 +178,7 @@ export default function ProductForm() {
       setShowQRCode(true);
       setLoading(false);
       setIsProcessing(false);
+      clearErrors(); // Limpar erros após sucesso
       toast({ title: t('common:productCreatedSuccess'), description: t('common:qrCodeGenerated') });
     }, 2000);
   };
@@ -160,29 +224,91 @@ export default function ProductForm() {
         </header>
 
         <form onSubmit={handleSubmit}>
+          {/* Alerta de erros de validação */}
+          {hasErrors && (
+            <Alert variant="destructive" className="mb-6">
+              <AlertCircle className="h-4 w-4" />
+              <AlertDescription>
+                <strong>Existem erros no formulário:</strong>
+                <ul className="mt-2 list-disc list-inside">
+                  {Object.entries(errors).map(([field, message]) => (
+                    <li key={field} className="text-sm">
+                      <strong>{field}:</strong> {message}
+                    </li>
+                  ))}
+                </ul>
+              </AlertDescription>
+            </Alert>
+          )}
+
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <TabsList className="grid w-full grid-cols-5 bg-muted/50 mb-6">
-              <TabsTrigger value="basic"><Package className="mr-2 h-4 w-4" />{t('productForm:basicDataTab')}</TabsTrigger>
-              <TabsTrigger value="legal"><Scale className="mr-2 h-4 w-4" />{t('productForm:legalInfoTab')}</TabsTrigger>
-              <TabsTrigger value="recipe"><ChefHat className="mr-2 h-4 w-4" />{t('productForm:recipeTab')}</TabsTrigger>
-              <TabsTrigger value="assembly"><Settings className="mr-2 h-4 w-4" />{t('productForm:assemblyTab')}</TabsTrigger>
-              <TabsTrigger value="manufacturer"><Building className="mr-2 h-4 w-4" />{t('productForm:manufacturerTab')}</TabsTrigger>
+              <TabsTrigger value="basic" className={getFieldError('name') || getFieldError('category') ? 'border-red-500' : ''}>
+                <Package className="mr-2 h-4 w-4" />{t('productForm:basicDataTab')}
+              </TabsTrigger>
+              <TabsTrigger value="legal" className={getFieldError('allergens') || getFieldError('warningText') ? 'border-red-500' : ''}>
+                <Scale className="mr-2 h-4 w-4" />{t('productForm:legalInfoTab')}
+              </TabsTrigger>
+              <TabsTrigger value="recipe">
+                <ChefHat className="mr-2 h-4 w-4" />{t('productForm:recipeTab')}
+              </TabsTrigger>
+              <TabsTrigger value="assembly">
+                <Settings className="mr-2 h-4 w-4" />{t('productForm:assemblyTab')}
+              </TabsTrigger>
+              <TabsTrigger value="manufacturer" className={getFieldError('manufacturer') ? 'border-red-500' : ''}>
+                <Building className="mr-2 h-4 w-4" />{t('productForm:manufacturerTab')}
+              </TabsTrigger>
             </TabsList>
 
             <TabsContent value="basic">
-              <BasicDataTab formData={formData} setFormData={setFormData} categories={categories} setShowCategoryDialog={setShowCategoryDialog} />
+              <BasicDataTab 
+                formData={formData} 
+                setFormData={setFormData} 
+                categories={categories} 
+                setShowCategoryDialog={setShowCategoryDialog}
+                errors={errors}
+                validateField={validateField}
+                getFieldError={getFieldError}
+              />
             </TabsContent>
             <TabsContent value="legal">
-              <LegalInfoTab formData={formData} setFormData={setFormData} />
+              <LegalInfoTab 
+                formData={formData} 
+                setFormData={setFormData}
+                errors={errors}
+                validateField={validateField}
+                getFieldError={getFieldError}
+              />
             </TabsContent>
             <TabsContent value="recipe">
-              <RecipeTab formData={formData} setFormData={setFormData} />
+              <RecipeTab 
+                formData={formData} 
+                setFormData={setFormData}
+                errors={errors}
+                validateField={validateField}
+                getFieldError={getFieldError}
+              />
             </TabsContent>
             <TabsContent value="assembly">
-              <AssemblyTab formData={formData} setFormData={setFormData} />
+              <AssemblyTab 
+                formData={formData} 
+                setFormData={setFormData}
+                errors={errors}
+                validateField={validateField}
+                getFieldError={getFieldError}
+              />
             </TabsContent>
             <TabsContent value="manufacturer">
-              <ManufacturerTab formData={formData} setFormData={setFormData} companyData={companyData} useCompanyData={useCompanyData} toggleCompanyData={toggleCompanyData} />
+              <ManufacturerTab 
+                formData={formData} 
+                setFormData={setFormData} 
+                companyData={companyData} 
+                useCompanyData={useCompanyData} 
+                toggleCompanyData={toggleCompanyData}
+                errors={errors}
+                validateField={validateField}
+                getFieldError={getFieldError}
+              />
             </TabsContent>
           </Tabs>
 
@@ -198,11 +324,13 @@ export default function ProductForm() {
             </div>
           </div>
 
-          <div className="mt-8 flex justify-end">
-            <Button type="submit" size="lg" disabled={loading || isProcessing}>
-              {loading ? t('common:saving') : <><Save className="mr-2 h-4 w-4" /> {t('common:saveProduct')}</>}
-            </Button>
-          </div>
+          {activeTab === 'manufacturer' && (
+            <div className="mt-8 flex justify-end">
+              <Button type="submit" size="lg" disabled={loading || isProcessing}>
+                {loading ? t('common:saving') : <><Save className="mr-2 h-4 w-4" /> {t('common:saveProduct')}</>}
+              </Button>
+            </div>
+          )}
         </form>
 
         <Dialog open={showQRCode} onOpenChange={setShowQRCode}>

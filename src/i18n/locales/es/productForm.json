@@ -32,6 +32,8 @@
   "assemblySteps": "Instrucciones de Preparación",
   "addStep": "Agregar Paso",
   "step": "Paso",
+  "stepDescription": "Descripción del Paso",
+  "stepImage": "Imagen del Paso",
   "manufacturerInfo": "Información del Fabricante",
   "manufacturerData": "Datos del Fabricante",
   "informationAboutManufacturer": "Información sobre el fabricante o distribuidor del producto.",

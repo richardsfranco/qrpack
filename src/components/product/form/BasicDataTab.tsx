@@ -6,20 +6,36 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { MultiLanguageInput } from '@/components/product/MultiLanguageInput';
 import { ImageUpload } from '@/components/product/ImageUpload';
-import { Product } from '@/types/product';
+import { Product, LocalizedText } from '@/types/product';
 
 interface BasicDataTabProps {
   formData: Partial<Product>;
   setFormData: (data: Partial<Product>) => void;
   categories: string[];
   setShowCategoryDialog: (show: boolean) => void;
+  errors?: Record<string, string>;
+  validateField?: (fieldName: string, value: unknown) => boolean;
+  getFieldError?: (fieldName: string) => string | undefined;
 }
 
-export function BasicDataTab({ formData, setFormData, categories, setShowCategoryDialog }: BasicDataTabProps) {
+export function BasicDataTab({ 
+  formData, 
+  setFormData, 
+  categories, 
+  setShowCategoryDialog,
+  errors,
+  validateField,
+  getFieldError 
+}: BasicDataTabProps) {
   const { t } = useTranslation(['productForm', 'common']);
 
-  const handleInputChange = (field: keyof Product, value: any) => {
+  const handleInputChange = (field: keyof Product, value: string | number | LocalizedText) => {
     setFormData({ ...formData, [field]: value });
+    
+    // Validar campo se a função estiver disponível
+    if (validateField) {
+      validateField(field, value);
+    }
   };
 
   return (
@@ -30,10 +46,12 @@ export function BasicDataTab({ formData, setFormData, categories, setShowCategor
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="space-y-2">
-          <Label htmlFor="productName">{t('productForm:productName')} <span className="text-destructive">*</span></Label>
           <MultiLanguageInput
-            value={formData.name}
+            label={`${t('productForm:productName')} *`}
+            value={formData.name || { pt: '', en: '', es: '' }}
             onChange={(value) => handleInputChange('name', value)}
+            required
+            error={getFieldError?.('name.pt') || getFieldError?.('name.en') || getFieldError?.('name.es')}
           />
         </div>
 
@@ -44,7 +62,7 @@ export function BasicDataTab({ formData, setFormData, categories, setShowCategor
               value={formData.category}
               onValueChange={(value) => value === 'new' ? setShowCategoryDialog(true) : handleInputChange('category', value)}
             >
-              <SelectTrigger>
+              <SelectTrigger className={getFieldError?.('category') ? 'border-red-500' : ''}>
                 <SelectValue placeholder={t('productForm:selectCategory')} />
               </SelectTrigger>
               <SelectContent>
@@ -52,6 +70,9 @@ export function BasicDataTab({ formData, setFormData, categories, setShowCategor
                 <SelectItem value="new">{t('productForm:addNewCategory')}</SelectItem>
               </SelectContent>
             </Select>
+            {getFieldError?.('category') && (
+              <p className="text-sm text-red-500 mt-1">{getFieldError('category')}</p>
+            )}
           </div>
 
           <div className="space-y-2">

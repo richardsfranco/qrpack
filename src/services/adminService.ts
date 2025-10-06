@@ -1,6 +1,19 @@
 import { AdminDashboardData, UserStats, SystemStats, QRCodeRedirection, CompanyWithStats, ActivityLog } from '@/types/admin';
 import { Company } from '@/types/company';
 
+interface UserFilters {
+  plan?: 'starter' | 'basic' | 'pro' | 'enterprise';
+  country?: string;
+  status?: 'active' | 'suspended' | 'pending';
+  search?: string;
+}
+
+interface SystemConfig {
+  qrBaseUrl: string;
+  maxFileSize: string;
+  allowedFileTypes: string;
+}
+
 class AdminService {
   private baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001/api';
 
@@ -39,13 +52,13 @@ class AdminService {
     };
   }
 
-  async getUsers(page: number = 1, limit: number = 20, filters?: any) {
+  async getUsers(page: number = 1, limit: number = 20, filters?: UserFilters) {
     // Simulação - substituir por API real
     const mockUsers = Array.from({ length: limit }, (_, i) => ({
       id: `user-${page}-${i}`,
       email: `user${i}@empresa.com`,
       name: `Empresa ${i}`,
-      plan: ['starter', 'basic', 'pro', 'enterprise'][Math.floor(Math.random() * 4)],
+      plan: ['starter', 'basic', 'pro', 'enterprise'][Math.floor(Math.random() * 4)] as 'starter' | 'basic' | 'pro' | 'enterprise',
       country: 'BR',
       createdAt: new Date(Date.now() - Math.random() * 90 * 24 * 60 * 60 * 1000).toISOString(),
       lastActivity: new Date(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000).toISOString(),
@@ -138,7 +151,7 @@ class AdminService {
       state: 'SP',
       country: 'BR',
       contactEmail: `contato@empresa${i}.com`,
-      plan: ['starter', 'basic', 'pro', 'enterprise'][Math.floor(Math.random() * 4)] as any,
+      plan: ['starter', 'basic', 'pro', 'enterprise'][Math.floor(Math.random() * 4)] as 'starter' | 'basic' | 'pro' | 'enterprise',
       createdAt: new Date().toISOString(),
       stats: {
         totalProducts: Math.floor(Math.random() * 100) + 10,
@@ -177,12 +190,12 @@ class AdminService {
   }
 
   // System Configuration
-  async updateSystemConfig(config: any): Promise<void> {
+  async updateSystemConfig(config: Partial<SystemConfig>): Promise<void> {
     // Implementar configurações do sistema
     console.log('Updating system config:', config);
   }
 
-  async getSystemConfig(): Promise<any> {
+  async getSystemConfig(): Promise<SystemConfig> {
     return {
       qrBaseUrl: import.meta.env.VITE_QR_BASE_URL || '',
       maxFileSize: import.meta.env.VITE_MAX_FILE_SIZE || '5242880',

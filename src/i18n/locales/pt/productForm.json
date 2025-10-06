@@ -31,6 +31,8 @@
   "assemblySteps": "Modo de Preparo",
   "addStep": "Adicionar Etapa",
   "step": "Etapa",
+  "stepDescription": "Descrição da Etapa",
+  "stepImage": "Imagem da Etapa",
   "manufacturerInfo": "Informação do Fabricante",
   "manufacturerData": "Dados do Fabricante",
   "informationAboutManufacturer": "Informações sobre o fabricante ou distribuidor do produto.",

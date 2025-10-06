@@ -32,6 +32,8 @@
   "assemblySteps": "Preparation Instructions",
   "addStep": "Add Step",
   "step": "Step",
+  "stepDescription": "Step Description",
+  "stepImage": "Step Image",
   "manufacturerInfo": "Manufacturer Information",
   "manufacturerData": "Manufacturer Data",
   "informationAboutManufacturer": "Information about the product manufacturer or distributor.",
