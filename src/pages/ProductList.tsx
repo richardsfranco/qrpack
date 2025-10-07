@@ -1,37 +1,23 @@
 import { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import {
-  Package,
-  Plus,
   Search,
-  Filter,
+  Plus,
+  Package,
   QrCode,
+  Copy,
   FilePenLine,
   Trash2,
-  Copy,
-  PackageSearch,
   Download,
+  Filter,
+  PackageSearch,
 } from 'lucide-react';
-import { LocalizedText } from '@/types/product';
 import { AppLayout } from '@/components/layout/AppLayout';
+import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import { QRCodeCanvas as QRCode } from 'qrcode.react';
 import {
   Table,
   TableBody,
@@ -40,10 +26,33 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { QRCodeSVG } from 'qrcode.react'; // Corrigido: usando qrcode.react
+
+interface LocalizedText {
+  pt: string;
+  en: string;
+  es: string;
+}
 
 interface Product {
   id: string;
-  name: LocalizedText;
+  name: LocalizedText; // Corrigido: voltando para LocalizedText
   category: string;
   gramature: string;
   date: string;
@@ -118,13 +127,26 @@ export default function ProductList() {
   const downloadQRCode = () => {
     if (!qrCodeRef.current || !selectedProduct) return;
 
-    const canvas = qrCodeRef.current.querySelector('canvas');
-    if (canvas) {
-      const pngFile = canvas.toDataURL('image/png');
-      const downloadLink = document.createElement('a');
-      downloadLink.download = `qr-code-${selectedProduct.name[currentLanguage] || selectedProduct.name.pt}.png`;
-      downloadLink.href = pngFile;
-      downloadLink.click();
+    const svg = qrCodeRef.current.querySelector('svg');
+    if (svg) {
+      const svgData = new XMLSerializer().serializeToString(svg);
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+      
+      img.onload = () => {
+        canvas.width = img.width;
+        canvas.height = img.height;
+        ctx?.drawImage(img, 0, 0);
+        const pngFile = canvas.toDataURL('image/png');
+        
+        const downloadLink = document.createElement('a');
+        downloadLink.download = `qr-code-${selectedProduct.name[currentLanguage] || selectedProduct.name.pt}.png`;
+        downloadLink.href = pngFile;
+        downloadLink.click();
+      };
+      
+      img.src = 'data:image/svg+xml;base64,' + btoa(svgData);
     }
   };
 
@@ -194,7 +216,9 @@ export default function ProductList() {
                 {t('productList:filter')}
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48 bg-card">
+            <DropdownMenuContent align="end">
+              <DropdownMenuLabel>{t('productList:filter')}</DropdownMenuLabel>
+              <DropdownMenuSeparator />
               <DropdownMenuItem>{t('productList:all')}</DropdownMenuItem>
               <DropdownMenuItem>{t('productList:food')}</DropdownMenuItem>
               <DropdownMenuItem>{t('productList:beverages')}</DropdownMenuItem>
@@ -211,15 +235,21 @@ export default function ProductList() {
                 <TableHead>{t('productList:category')}</TableHead>
                 <TableHead>{t('productList:gramature')}</TableHead>
                 <TableHead>{t('productList:date')}</TableHead>
-                <TableHead>{t('common:actions')}</TableHead>
+                <TableHead>Ações</TableHead>
                 <TableHead>{t('productList:publicPage')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredProducts.map((product) => (
-                <TableRow key={product.id}>
+              {filteredProducts.map((product, index) => (
+                <motion.tr
+                  key={product.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.1 }}
+                  className="hover:bg-muted/50"
+                >
                   <TableCell className="font-medium">
-                    <Link to={`/products/${product.id}`} className="flex items-center gap-2 hover:underline">
+                    <Link to={`/products/${product.id}`} className="flex items-center space-x-2 hover:text-primary">
                       <Package className="h-5 w-5 text-muted-foreground" />
                       {product.name[currentLanguage] || product.name.pt}
                     </Link>
@@ -253,7 +283,7 @@ export default function ProductList() {
                       <a href={`/product/${product.id}`} target="_blank" rel="noopener noreferrer">{t('productList:viewPublicPage')}</a>
                     </Button>
                   </TableCell>
-                </TableRow>
+                </motion.tr>
               ))}
             </TableBody>
           </Table>
@@ -283,7 +313,12 @@ export default function ProductList() {
             </DialogDescription>
           </DialogHeader>
           <div className="flex justify-center my-4" ref={qrCodeRef}>
-            {selectedProduct && <QRCode value={`${window.location.origin}/product/${selectedProduct.id}`} size={256} />}
+            {selectedProduct && (
+              <QRCodeSVG 
+                value={`${window.location.origin}/product/${selectedProduct.id}`} 
+                size={256}
+              />
+            )}
           </div>
           <DialogFooter className="sm:justify-between">
             <Button variant="outline" onClick={() => setSelectedProduct(null)}>{t('common:close')}</Button>
@@ -300,17 +335,17 @@ export default function ProductList() {
           <DialogHeader>
             <DialogTitle>{t('productList:confirmDeletion')}</DialogTitle>
             <DialogDescription>
-              {t('common:confirmDelete')}
-              {productToDelete && (
-                <span className="block mt-2 font-medium text-foreground">
-                  "{productToDelete.name[currentLanguage] || productToDelete.name.pt}"
-                </span>
-              )}
+              Tem certeza de que deseja excluir o produto "{productToDelete?.name[currentLanguage] || productToDelete?.name.pt}"?
+              Esta ação não pode ser desfeita.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setProductToDelete(null)}>{t('common:cancel')}</Button>
-            <Button variant="destructive" onClick={confirmDeleteProduct}>{t('common:confirm')}</Button>
+            <Button variant="outline" onClick={() => setProductToDelete(null)}>
+              {t('productList:close')}
+            </Button>
+            <Button variant="destructive" onClick={confirmDeleteProduct}>
+              {t('productList:confirm')}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

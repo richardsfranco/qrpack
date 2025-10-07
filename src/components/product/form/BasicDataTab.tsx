@@ -47,11 +47,11 @@ export function BasicDataTab({
       <CardContent className="space-y-6">
         <div className="space-y-2">
           <MultiLanguageInput
-            label={`${t('productForm:productName')} *`}
+            label={t('productForm:productName')}
             value={formData.name || { pt: '', en: '', es: '' }}
             onChange={(value) => handleInputChange('name', value)}
             required
-            error={getFieldError?.('name.pt') || getFieldError?.('name.en') || getFieldError?.('name.es')}
+            error={getFieldError?.('name')}
           />
         </div>
 

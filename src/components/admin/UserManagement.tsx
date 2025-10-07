@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { 
   Search, 
   Filter, 
@@ -34,6 +35,7 @@ interface User {
 }
 
 export function UserManagement() {
+  const { t } = useTranslation('admin');
   const { toast } = useToast();
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
@@ -80,16 +82,16 @@ export function UserManagement() {
       switch (action) {
         case 'activate':
           // await adminService.activateUser(userId);
-          toast({ title: "Sucesso", description: "Usuário ativado" });
+          toast({ title: t('success'), description: t('userActivated') });
           break;
         case 'deactivate':
           // await adminService.deactivateUser(userId);
-          toast({ title: "Sucesso", description: "Usuário desativado" });
+          toast({ title: t('success'), description: t('userDeactivated') });
           break;
         case 'delete':
-          if (confirm('Tem certeza que deseja excluir este usuário?')) {
+            if (confirm(t('confirmDeleteUser'))) {
             // await adminService.deleteUser(userId);
-            toast({ title: "Sucesso", description: "Usuário excluído" });
+            toast({ title: t('success'), description: t('userDeleted') });
           }
           break;
       }
@@ -116,9 +118,9 @@ export function UserManagement() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h2 className="text-2xl font-bold">Gerenciamento de Usuários</h2>
+        <h2 className="text-2xl font-bold">{t('userManagement')}</h2>
         <p className="text-muted-foreground">
-          Visualize e gerencie todos os usuários do sistema
+          {t('userManagementDescription')}
         </p>
       </div>
 
@@ -130,7 +132,7 @@ export function UserManagement() {
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
-                  placeholder="Buscar por nome ou email..."
+                  placeholder={t('searchByNameOrEmail')}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
@@ -141,31 +143,31 @@ export function UserManagement() {
             
             <Select value={filterPlan} onValueChange={setFilterPlan}>
               <SelectTrigger className="w-40">
-                <SelectValue placeholder="Plano" />
+                <SelectValue placeholder={t('plan')} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Todos os planos</SelectItem>
-                <SelectItem value="starter">Starter</SelectItem>
-                <SelectItem value="basic">Basic</SelectItem>
-                <SelectItem value="pro">Pro</SelectItem>
-                <SelectItem value="enterprise">Enterprise</SelectItem>
+                <SelectItem value="all">{t('allPlans')}</SelectItem>
+                <SelectItem value="starter">{t('starter')}</SelectItem>
+                <SelectItem value="basic">{t('basic')}</SelectItem>
+                <SelectItem value="pro">{t('pro')}</SelectItem>
+                <SelectItem value="enterprise">{t('enterprise')}</SelectItem>
               </SelectContent>
             </Select>
 
             <Select value={filterStatus} onValueChange={setFilterStatus}>
               <SelectTrigger className="w-40">
-                <SelectValue placeholder="Status" />
+                <SelectValue placeholder={t('status')} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Todos</SelectItem>
-                <SelectItem value="active">Ativos</SelectItem>
-                <SelectItem value="inactive">Inativos</SelectItem>
+                <SelectItem value="all">{t('all')}</SelectItem>
+                <SelectItem value="active">{t('active')}</SelectItem>
+                <SelectItem value="inactive">{t('inactive')}</SelectItem>
               </SelectContent>
             </Select>
 
             <Button onClick={handleSearch}>
               <Search className="h-4 w-4 mr-2" />
-              Buscar
+              {t('search')}
             </Button>
           </div>
         </CardContent>
@@ -174,9 +176,9 @@ export function UserManagement() {
       {/* Users Table */}
       <Card>
         <CardHeader>
-          <CardTitle>Usuários ({users.length})</CardTitle>
+          <CardTitle>{t('users')} ({users.length})</CardTitle>
           <CardDescription>
-            Lista de todos os usuários cadastrados no sistema
+            {t('usersListDescription')}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -188,13 +190,13 @@ export function UserManagement() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Usuário</TableHead>
-                  <TableHead>Plano</TableHead>
-                  <TableHead>País</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Última Atividade</TableHead>
-                  <TableHead>Criado em</TableHead>
-                  <TableHead className="text-right">Ações</TableHead>
+                  <TableHead>{t('user')}</TableHead>
+                  <TableHead>{t('plan')}</TableHead>
+                  <TableHead>{t('country')}</TableHead>
+                  <TableHead>{t('status')}</TableHead>
+                  <TableHead>{t('lastActivity')}</TableHead>
+                  <TableHead>{t('createdAt')}</TableHead>
+                  <TableHead className="text-right">{t('actions')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

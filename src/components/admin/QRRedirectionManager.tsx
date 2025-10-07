@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { 
   Plus, 
   Edit, 
@@ -24,6 +25,7 @@ import { adminService } from '@/services/adminService';
 import { QRCodeRedirection } from '@/types/admin';
 
 export function QRRedirectionManager() {
+  const { t } = useTranslation('admin');
   const { toast } = useToast();
   const [redirections, setRedirections] = useState<QRCodeRedirection[]>([]);
   const [loading, setLoading] = useState(true);
@@ -67,8 +69,8 @@ export function QRRedirectionManager() {
       if (editingRedirection) {
         await adminService.updateQRRedirection(editingRedirection.id, formData);
         toast({
-          title: "Sucesso",
-          description: "Redirecionamento atualizado com sucesso"
+          title: t('success'),
+          description: t('redirectionUpdatedSuccess')
         });
       } else {
         await adminService.createQRRedirection({
@@ -76,8 +78,8 @@ export function QRRedirectionManager() {
           createdBy: 'current-admin-id' // Substituir pelo ID do admin atual
         });
         toast({
-          title: "Sucesso",
-          description: "Redirecionamento criado com sucesso"
+          title: t('success'),
+          description: t('redirectionCreatedSuccess')
         });
       }
       
@@ -87,8 +89,8 @@ export function QRRedirectionManager() {
       loadRedirections();
     } catch (error) {
       toast({
-        title: "Erro",
-        description: "Erro ao salvar redirecionamento",
+        title: t('error'),
+        description: t('errorSavingRedirection'),
         variant: "destructive"
       });
     }
@@ -108,19 +110,19 @@ export function QRRedirectionManager() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Tem certeza que deseja excluir este redirecionamento?')) return;
+    if (!confirm(t('confirmDeleteRedirection'))) return;
     
     try {
       await adminService.deleteQRRedirection(id);
       toast({
-        title: "Sucesso",
-        description: "Redirecionamento excluído com sucesso"
+        title: t('success'),
+        description: t('redirectionDeletedSuccess')
       });
       loadRedirections();
     } catch (error) {
       toast({
-        title: "Erro",
-        description: "Erro ao excluir redirecionamento",
+        title: t('error'),
+        description: t('errorDeletingRedirection'),
         variant: "destructive"
       });
     }
@@ -154,45 +156,45 @@ export function QRRedirectionManager() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold">Gerenciamento de Redirecionamentos</h2>
+          <h2 className="text-2xl font-bold">{t('redirectionManagement')}</h2>
           <p className="text-muted-foreground">
-            Configure redirecionamentos de URL para QR codes
+            {t('redirectionManagementDescription')}
           </p>
         </div>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
             <Button onClick={() => { resetForm(); setEditingRedirection(null); }}>
               <Plus className="h-4 w-4 mr-2" />
-              Novo Redirecionamento
+              {t('newRedirection')}
             </Button>
           </DialogTrigger>
           <DialogContent className="max-w-2xl">
             <DialogHeader>
               <DialogTitle>
-                {editingRedirection ? 'Editar' : 'Criar'} Redirecionamento
+                {editingRedirection ? t('edit') : t('create')} {t('redirection')}
               </DialogTitle>
               <DialogDescription>
-                Configure um redirecionamento de URL para QR codes
+                {t('configureRedirection')}
               </DialogDescription>
             </DialogHeader>
             
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="originalUrl">URL Original</Label>
+                  <Label htmlFor="originalUrl">{t('originalUrl')}</Label>
                   <Input
                     id="originalUrl"
-                    placeholder="https://site-antigo.com"
+                    placeholder={t('originalUrlPlaceholder')}
                     value={formData.originalUrl}
                     onChange={(e) => setFormData({...formData, originalUrl: e.target.value})}
                     required
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="redirectUrl">URL de Destino</Label>
+                  <Label htmlFor="redirectUrl">{t('destinationUrl')}</Label>
                   <Input
                     id="redirectUrl"
-                    placeholder="https://site-novo.com"
+                    placeholder={t('destinationUrlPlaceholder')}
                     value={formData.redirectUrl}
                     onChange={(e) => setFormData({...formData, redirectUrl: e.target.value})}
                     required
@@ -263,7 +265,7 @@ export function QRRedirectionManager() {
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
-                  placeholder="Buscar por URL ou descrição..."
+                  placeholder={t('searchByUrlOrDescription')}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="pl-10"
@@ -276,9 +278,9 @@ export function QRRedirectionManager() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Todos</SelectItem>
-                <SelectItem value="global">Globais</SelectItem>
-                <SelectItem value="company">Por Empresa</SelectItem>
+                <SelectItem value="all">{t('all')}</SelectItem>
+                <SelectItem value="global">{t('globals')}</SelectItem>
+                <SelectItem value="company">{t('byCompany')}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -294,7 +296,7 @@ export function QRRedirectionManager() {
         ) : filteredRedirections.length === 0 ? (
           <Card>
             <CardContent className="pt-6 text-center">
-              <p className="text-muted-foreground">Nenhum redirecionamento encontrado</p>
+              <p className="text-muted-foreground">{t('noRedirectionsFound')}</p>
             </CardContent>
           </Card>
         ) : (
@@ -314,23 +316,23 @@ export function QRRedirectionManager() {
                       <Building className="h-4 w-4 text-green-500" />
                     )}
                     <Badge variant={redirection.isActive ? 'default' : 'secondary'}>
-                      {redirection.isActive ? 'Ativo' : 'Inativo'}
+                      {redirection.isActive ? t('active') : t('inactive')}
                     </Badge>
                     <Badge variant="outline">
-                      {redirection.isGlobal ? 'Global' : 'Empresa'}
+                      {redirection.isGlobal ? t('global') : t('company')}
                     </Badge>
                   </div>
                   
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 text-sm">
-                      <span className="font-medium">De:</span>
+                      <span className="font-medium">{t('from')}:</span>
                       <code className="bg-muted px-2 py-1 rounded text-xs">
                         {redirection.originalUrl}
                       </code>
                       <ExternalLink className="h-3 w-3 text-muted-foreground" />
                     </div>
                     <div className="flex items-center gap-2 text-sm">
-                      <span className="font-medium">Para:</span>
+                      <span className="font-medium">{t('to')}:</span>
                       <code className="bg-muted px-2 py-1 rounded text-xs">
                         {redirection.redirectUrl}
                       </code>
@@ -345,7 +347,7 @@ export function QRRedirectionManager() {
                   )}
                   
                   <div className="text-xs text-muted-foreground mt-2">
-                    Criado em {new Date(redirection.createdAt).toLocaleString()}
+                    {t('createdAt')} {new Date(redirection.createdAt).toLocaleString()}
                   </div>
                 </div>
                 

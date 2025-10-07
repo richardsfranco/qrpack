@@ -1,13 +1,12 @@
-import { useTranslation } from 'react-i18next';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Label } from '@/components/ui/label';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import { ImageUpload } from '@/components/product/ImageUpload';
-import { MultiLanguageInput } from '@/components/product/MultiLanguageInput';
-import { Product, Manufacturer, LocalizedText } from '@/types/product';
-import { Company } from '@/types/company';
 import { ToggleLeft, ToggleRight } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { Product, LocalizedText } from '@/types/product';
+import { Company } from '@/types/company';
+import { MultiLanguageInput } from '@/components/product/MultiLanguageInput';
 
 interface ManufacturerTabProps {
   formData: Partial<Product>;
@@ -30,22 +29,28 @@ export function ManufacturerTab({
   validateField,
   getFieldError 
 }: ManufacturerTabProps) {
-  const { t } = useTranslation();
+  const { t } = useTranslation(['productForm', 'common']);
 
-  const handleManufacturerChange = (field: keyof Manufacturer, value: string | LocalizedText) => {
-    const newManufacturer = {
-      ...formData.manufacturer,
-      [field]: value,
-    };
-    
+  const handleManufacturerChange = (field: string, value: string | LocalizedText) => {
     setFormData({
       ...formData,
-      manufacturer: newManufacturer,
+      manufacturer: {
+        ...formData.manufacturer,
+        [field]: value,
+        isCompanyData: useCompanyData
+      }
     });
-    
-    // Validar campo se a função estiver disponível
+
     if (validateField) {
-      validateField(`manufacturer.${field}`, value);
+      if (field === 'name') {
+        validateField('manufacturer.name', value);
+      } else if (field === 'taxId') {
+        validateField('manufacturer.taxId', value);
+      } else if (field === 'address') {
+        validateField('manufacturer.address', value);
+      } else if (field === 'website') {
+        validateField('manufacturer.website', value);
+      }
     }
   };
 
@@ -72,22 +77,20 @@ export function ManufacturerTab({
 
         {useCompanyData ? (
           <div className="space-y-4 p-4 border rounded-lg bg-muted/20">
-            <p><strong>{t('productForm:companyName')}:</strong> {companyData.name?.[t('common:currentLanguage')] || companyData.name}</p>
+            <p><strong>{t('productForm:companyName')}:</strong> {companyData.name}</p>
             <p><strong>{t('productForm:taxId')}:</strong> {companyData.taxId}</p>
             <p><strong>{t('productForm:address')}:</strong> {`${companyData.street}, ${companyData.number}`}</p>
             <p><strong>{t('productForm:website')}:</strong> {companyData.website}</p>
           </div>
         ) : (
           <div className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-2">
-                <MultiLanguageInput
-                  label={t('productForm:companyName')}
-                  value={formData.manufacturer?.name || emptyLocalizedText}
-                  onChange={(value) => handleManufacturerChange('name', value)}
-                  error={getFieldError?.('manufacturer.name.pt') || getFieldError?.('manufacturer.name.en') || getFieldError?.('manufacturer.name.es')}
-                />
-              </div>
+            <div className="space-y-4">
+              <MultiLanguageInput
+                label={t('productForm:companyName')}
+                value={formData.manufacturer?.name || { pt: '', en: '', es: '' }}
+                onChange={(value) => handleManufacturerChange('name', value)}
+                error={getFieldError?.('manufacturer.name')}
+              />
               <div className="space-y-2">
                 <Label htmlFor="manufacturerTaxId">{t('productForm:taxId')}</Label>
                 <Input 
@@ -101,28 +104,18 @@ export function ManufacturerTab({
                 )}
               </div>
             </div>
-            <div className="space-y-2">
-              <MultiLanguageInput
-                label={t('productForm:address')}
-                value={formData.manufacturer?.address || emptyLocalizedText}
-                onChange={(value) => handleManufacturerChange('address', value)}
-                error={getFieldError?.('manufacturer.address.pt') || getFieldError?.('manufacturer.address.en') || getFieldError?.('manufacturer.address.es')}
-              />
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-2">
-                <MultiLanguageInput
-                  label={t('productForm:website')}
-                  value={formData.manufacturer?.website || emptyLocalizedText}
-                  onChange={(value) => handleManufacturerChange('website', value)}
-                  error={getFieldError?.('manufacturer.website.pt') || getFieldError?.('manufacturer.website.en') || getFieldError?.('manufacturer.website.es')}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="manufacturerLogo">{t('productForm:logo')}</Label>
-                <ImageUpload value={formData.manufacturer?.logo} onChange={(value) => handleManufacturerChange('logo', value)} />
-              </div>
-            </div>
+            <MultiLanguageInput
+              label={t('productForm:address')}
+              value={formData.manufacturer?.address || { pt: '', en: '', es: '' }}
+              onChange={(value) => handleManufacturerChange('address', value)}
+              error={getFieldError?.('manufacturer.address')}
+            />
+            <MultiLanguageInput
+              label={t('productForm:website')}
+              value={formData.manufacturer?.website || { pt: '', en: '', es: '' }}
+              onChange={(value) => handleManufacturerChange('website', value)}
+              error={getFieldError?.('manufacturer.website')}
+            />
           </div>
         )}
       </CardContent>

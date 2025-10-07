@@ -32,6 +32,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
+import { useLocalizedText } from '@/hooks/useLocalizedText';
 import { LocalizedText, Product } from '@/types/product';
 import { products } from '@/data/products';
 import { LoadingComponent } from '@/components/common/LoadingComponent';
@@ -41,6 +42,7 @@ export default function PublicProduct() {
   const { id } = useParams();
   const { t, i18n } = useTranslation(['common', 'productForm', 'companySetup']);
   const { toast } = useToast();
+  const { getLocalizedText } = useLocalizedText();
   const navigate = useNavigate();
   const location = useLocation();
   const [imageLoading, setImageLoading] = useState(true);
@@ -210,7 +212,7 @@ export default function PublicProduct() {
   const handleShare = async () => {
     if (navigator.share) {
       navigator.share({
-        title: product.name[currentLanguage],
+        title: getLocalizedText(product.name),
         url: window.location.href,
       });
     } else {
@@ -298,7 +300,7 @@ export default function PublicProduct() {
                 <div className="mb-4">
                   <img
                     src={product.productImage}
-                    alt={product.name[currentLanguage] || product.name.pt}
+                    alt={getLocalizedText(product.name)}
                     onLoad={() => setImageLoading(false)}
                     className={`w-full aspect-square object-cover rounded-lg transition-opacity duration-500 ${
                       imageLoading ? 'opacity-0' : 'opacity-100'
@@ -313,7 +315,7 @@ export default function PublicProduct() {
               {/* Product Info */}
               <div className="space-y-2">
                 <h1 className="text-xl font-bold text-foreground">
-                  {product.name[currentLanguage] || product.name.pt || 'Nome do Produto'}
+                  {getLocalizedText(product.name) || 'Nome do Produto'}
                 </h1>
                 <div className="flex items-center space-x-2 text-muted-foreground">
                   <span className="text-sm">{product.netWeight[currentLanguage] || product.netWeight.pt}</span>
@@ -334,26 +336,19 @@ export default function PublicProduct() {
                     <div className="p-3">
                       <div className="space-y-3">
                         {product.assemblySteps.map((step, index) => (
-                          <div key={`step-${index}`} className="flex gap-3 p-3 rounded-lg bg-gray-50">
-                            <div className="flex-shrink-0">
-                              <div className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm">
-                                {index + 1}
+                          <div key={`step-${index}`} className="p-3 rounded-lg bg-gray-50 space-y-2">
+                            <p className="text-foreground text-sm font-medium">
+                              {index + 1} - {step.text[currentLanguage] || step.text.pt}
+                            </p>
+                            {step.image && (
+                              <div className="rounded-lg overflow-hidden">
+                                <img
+                                  src={step.image}
+                                  alt={`Step ${index + 1}`}
+                                  className="w-full h-32 object-cover"
+                                />
                               </div>
-                            </div>
-                            <div className="flex-1 space-y-2">
-                              <p className="text-foreground text-sm font-medium">
-                                {step.text[currentLanguage] || step.text.pt}
-                              </p>
-                              {step.image && (
-                                <div className="rounded-lg overflow-hidden">
-                                  <img
-                                    src={step.image}
-                                    alt={`Step ${index + 1}`}
-                                    className="w-full h-32 object-cover"
-                                  />
-                                </div>
-                              )}
-                            </div>
+                            )}
                           </div>
                         ))}
                       </div>
@@ -495,7 +490,7 @@ export default function PublicProduct() {
                       <div>
                         <div>
                           <p className="font-semibold text-foreground text-sm">
-                            {product.manufacturer.name[currentLanguage] || product.manufacturer.name.pt}
+                            {getLocalizedText(product.manufacturer.name)}
                           </p>
                         </div>
                       </div>
@@ -506,19 +501,19 @@ export default function PublicProduct() {
                       <div className="flex items-start space-x-2">
                         <MapPin className="h-4 w-4 text-primary mt-0.5" />
                         <p className="text-muted-foreground text-xs">
-                          {product.manufacturer.address[currentLanguage] || product.manufacturer.address.pt}
+                          {getLocalizedText(product.manufacturer.address)}
                         </p>
                       </div>
                       
                       <div className="flex items-start space-x-2">
                         <LinkIcon className="h-4 w-4 text-primary mt-0.5" />
                         <a 
-                          href={`https://${product.manufacturer.website[currentLanguage] || product.manufacturer.website.pt}`}
+                          href={`https://${getLocalizedText(product.manufacturer.website)}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-primary hover:underline text-xs"
                         >
-                          {product.manufacturer.website[currentLanguage] || product.manufacturer.website.pt}
+                          {getLocalizedText(product.manufacturer.website)}
                         </a>
                       </div>
                     </div>

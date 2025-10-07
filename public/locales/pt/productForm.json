@@ -3,6 +3,7 @@
   "productData": "Dados do Produto",
   "productImage": "Imagem do Produto",
   "productName": "Nome do Produto",
+  "productNamePlaceholder": "Digite o nome do produto",
   "category": "Categoria",
   "selectCategory": "Selecione uma categoria",
   "addNewCategory": "Adicionar Nova Categoria",

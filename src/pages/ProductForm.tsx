@@ -54,7 +54,7 @@ export default function ProductForm() {
   ]);
 
   const [formData, setFormData] = useState<Partial<Product>>({
-    name: emptyLocalizedText,
+    name: '', // Mudança: de emptyLocalizedText para string
     category: '',
     productImage: '',
     netWeight: emptyLocalizedText,
@@ -64,9 +64,9 @@ export default function ProductForm() {
     warningText: emptyLocalizedText,
     assemblySteps: [],
     manufacturer: {
-      name: emptyLocalizedText,
-      address: emptyLocalizedText,
-      website: emptyLocalizedText,
+      name: '',
+      address: '',
+      website: '', // Mudança: de emptyLocalizedText para string
       logo: '',
       taxId: '',
       isCompanyData: true
@@ -95,9 +95,9 @@ export default function ProductForm() {
     setFormData(prev => ({ 
       ...prev, 
       manufacturer: { 
-        name: { pt: companyData.name, en: '', es: '' }, 
-        address: { pt: fullAddress, en: '', es: '' }, 
-        website: { pt: companyData.website || '', en: '', es: '' }, 
+        name: companyData.name, 
+        address: fullAddress, 
+        website: companyData.website || '', // Mudança: de LocalizedText para string
         logo: '', 
         taxId: companyData.taxId, 
         isCompanyData: true 
@@ -116,8 +116,8 @@ export default function ProductForm() {
       setFormData(prev => ({ 
         ...prev, 
         manufacturer: { 
-          name: emptyLocalizedText, 
-          address: emptyLocalizedText, 
+          name: '', 
+          address: '', 
           website: emptyLocalizedText, 
           logo: '', 
           taxId: '', 

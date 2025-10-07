@@ -18,9 +18,9 @@ export interface Recipe {
 }
 
 export interface Manufacturer {
-  name: LocalizedText;
-  address: LocalizedText;
-  website: LocalizedText;
+  name: LocalizedText; // Corrigido: volta para LocalizedText conforme dados reais
+  address: LocalizedText; // Corrigido: volta para LocalizedText conforme dados reais
+  website: LocalizedText; // Corrigido: volta para LocalizedText conforme dados reais
   logo?: string;
   taxId?: string; // CNPJ do fabricante (para produtos terceirizados)
   isCompanyData?: boolean; // Indica se está usando dados da empresa cadastrada
@@ -33,7 +33,7 @@ export interface Manufacturer {
 
 export interface Product {
   id: string;
-  name: LocalizedText;
+  name: LocalizedText; // Corrigido: volta para LocalizedText conforme dados reais
   category: string;
   gramature?: string; // Gramatura da embalagem (ex: "250g", "500ml", "1kg")
   productImage?: string;
