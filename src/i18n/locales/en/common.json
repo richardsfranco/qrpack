@@ -45,5 +45,6 @@
   "clickToUpload": "Click to upload",
   "fileFormats": "PNG, JPG, GIF up to 10MB",
   "upload": "Upload",
-  "preview": "Preview"
+  "preview": "Preview",
+  "language": "language"
 }

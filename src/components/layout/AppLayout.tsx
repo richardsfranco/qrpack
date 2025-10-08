@@ -1,9 +1,10 @@
 import { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Package, Plus, LayoutDashboard, LogOut, Globe, Building2 } from 'lucide-react';
+import { Package, Plus, LayoutDashboard, LogOut, Globe, Settings } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { Logo } from '@/components/common/Logo';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -29,7 +30,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     { path: '/dashboard', icon: LayoutDashboard, label: t('common:dashboard') },
     { path: '/products', icon: Package, label: t('common:products') },
     { path: '/products/new', icon: Plus, label: t('common:newProduct') },
-    { path: '/company-setup', icon: Building2, label: t('common:company') },
+    { path: '/company-setup', icon: Settings, label: t('common:company') },
   ];
   
   return (
@@ -39,17 +40,13 @@ export function AppLayout({ children }: AppLayoutProps) {
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center space-x-8">
-              <Link to="/dashboard" className="flex items-center space-x-2">
+              <Link to="/dashboard" className="flex items-center">
                 <motion.div
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  className="bg-gradient-primary p-2 rounded-lg"
                 >
-                  <Package className="h-6 w-6 text-primary-foreground" />
+                  <Logo size="4xl" showText={true} />
                 </motion.div>
-                <span className="font-bold text-xl bg-gradient-primary bg-clip-text text-transparent">
-                  qrPack
-                </span>
               </Link>
               
               <nav className="hidden md:flex items-center space-x-1">

@@ -10,15 +10,44 @@ interface ImageUploadProps {
   value?: string;
   onChange: (value: string | undefined) => void;
   required?: boolean;
+  acceptedFormats?: string[];
+  maxSize?: number; // em MB
+  recommendedDimensions?: string;
 }
 
-export function ImageUpload({ label, value, onChange, required = false }: ImageUploadProps) {
-  const { t } = useTranslation();
+export function ImageUpload({ 
+  label, 
+  value, 
+  onChange, 
+  required = false,
+  acceptedFormats = ['JPG', 'PNG'],
+  maxSize = 5,
+  recommendedDimensions = '800x600'
+}: ImageUploadProps) {
+  const { t } = useTranslation('productForm');
   const [preview, setPreview] = useState<string | undefined>(value);
+  const [error, setError] = useState<string>('');
   
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      // Validar formato
+      const fileExtension = file.name.split('.').pop()?.toUpperCase();
+      if (!fileExtension || !acceptedFormats.includes(fileExtension)) {
+        setError(t('invalidImageFormat', { formats: acceptedFormats.join(', ') }));
+        return;
+      }
+      
+      // Validar tamanho
+      const fileSizeInMB = file.size / (1024 * 1024);
+      if (fileSizeInMB > maxSize) {
+        setError(t('imageTooLarge', { maxSize }));
+        return;
+      }
+      
+      // Limpar erro se validações passaram
+      setError('');
+      
       const reader = new FileReader();
       reader.onloadend = () => {
         const result = reader.result as string;
@@ -32,6 +61,7 @@ export function ImageUpload({ label, value, onChange, required = false }: ImageU
   const handleRemove = () => {
     setPreview(undefined);
     onChange(undefined);
+    setError('');
   };
   
   return (
@@ -39,6 +69,8 @@ export function ImageUpload({ label, value, onChange, required = false }: ImageU
       <Label className="text-sm font-semibold text-foreground">
         {label} {required && <span className="text-destructive">*</span>}
       </Label>
+      
+
       
       {preview ? (
         <motion.div
@@ -65,7 +97,7 @@ export function ImageUpload({ label, value, onChange, required = false }: ImageU
         <label className="cursor-pointer">
           <input
             type="file"
-            accept="image/*"
+            accept={acceptedFormats.map(format => `.${format.toLowerCase()}`).join(',')}
             onChange={handleFileChange}
             className="hidden"
             required={required}
@@ -73,13 +105,19 @@ export function ImageUpload({ label, value, onChange, required = false }: ImageU
           <motion.div
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
-            className="flex flex-col items-center justify-center w-full h-48 border-2 border-dashed border-border rounded-lg bg-gradient-card hover:bg-muted transition-colors"
+            className={`flex flex-col items-center justify-center w-full h-48 border-2 border-dashed rounded-lg bg-gradient-card hover:bg-muted transition-colors ${
+              error ? 'border-red-500' : 'border-border'
+            }`}
           >
             <Upload className="h-10 w-10 text-muted-foreground mb-3" />
             <span className="text-sm text-muted-foreground">{t('common:clickToUpload')}</span>
-            <span className="text-xs text-muted-foreground mt-1">{t('common:fileFormats')}</span>
           </motion.div>
         </label>
+      )}
+      
+      {/* Exibir erro se houver */}
+      {error && (
+        <p className="text-sm text-red-500 mt-1">{error}</p>
       )}
     </div>
   );

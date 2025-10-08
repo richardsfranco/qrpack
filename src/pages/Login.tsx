@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { Package, Mail, Lock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { Logo } from '@/components/common/Logo';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card } from '@/components/ui/card';
@@ -45,13 +46,10 @@ export default function Login() {
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ type: "spring", duration: 0.5 }}
-            className="inline-flex items-center justify-center bg-gradient-primary p-3 rounded-2xl mb-4 shadow-glow"
+            className="mb-4"
           >
-            <Package className="h-10 w-10 text-primary-foreground" />
+            <Logo size="5xl" showText={false} variant="vertical" className="justify-center" />
           </motion.div>
-          <h1 className="text-3xl font-bold bg-gradient-primary bg-clip-text text-transparent">
-            qrPack
-          </h1>
           <p className="text-muted-foreground mt-2">
             {t('common:packagingManagementSystem')}
           </p>

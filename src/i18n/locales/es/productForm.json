@@ -70,7 +70,16 @@
   "recipeDescription": "Agregue una receta al producto",
   "recipeTitleLabel": "Título de la Receta",
   "recipeIngredientsLabel": "Ingredientes de la Receta",
-  "instructionsLabel": "Modo de Preparación"
-
-
+  "instructionsLabel": "Modo de Preparación",
+  "productDescriptionLabel": "Sobre el Producto",
+  "productDescriptionPlaceholder": "Describe tu producto, beneficios y diferenciales en hasta 300 caracteres",
+  "productDescriptionImageLabel": "Imagen de la Descripción",
+  "charactersRemaining": "{{count}} caracteres restantes",
+  "charactersExceeded": "{{count}} caracteres excedidos",
+  "imageFormatsAccepted": "Formatos aceptados: JPG, PNG (hasta 5MB)",
+  "recommendedDimensions": "Dimensiones recomendadas: 800x600 píxeles",
+  "invalidImageFormat": "Formato inválido. Use: {{formats}}",
+  "imageTooLarge": "Imagen muy grande. Máximo: {{maxSize}}MB",
+  "upTo": "hasta",
+  "recommendedSize": "Recomendado"
 }

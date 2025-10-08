@@ -45,5 +45,6 @@
   "clickToUpload": "Haz clic para cargar",
   "fileFormats": "PNG, JPG, GIF hasta 10MB",
   "upload": "Cargar",
-  "preview": "Vista previa"
+  "preview": "Vista previa",
+  "language": "idioma"
 }

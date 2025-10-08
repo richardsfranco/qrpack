@@ -37,6 +37,8 @@ export interface Product {
   category: string;
   gramature?: string; // Gramatura da embalagem (ex: "250g", "500ml", "1kg")
   productImage?: string;
+  description?: LocalizedText; // Descrição do produto (máximo 300 caracteres)
+  descriptionImage?: string; // Imagem da descrição (JPG/PNG, 5MB max, 800x600px recomendado)
   netWeight: LocalizedText;
   nutritionalInfo?: LocalizedText; // URLs das imagens das tabelas nutricionais por idioma
   ingredients: LocalizedText;

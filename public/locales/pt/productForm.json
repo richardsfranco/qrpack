@@ -69,5 +69,8 @@
   "recipeTitleLabel": "Título da Receita",
   "recipeIngredientsLabel": "Ingredientes da Receita",
   "instructionsLabel": "Modo de Preparo",
-  "description": "Descrição"
+  "description": "Descrição",
+  "productDescriptionLabel": "Sobre o Produto",
+  "productDescriptionPlaceholder": "Descreva as características principais do produto",
+  "productDescriptionImageLabel": "Imagem da Descrição"
 }

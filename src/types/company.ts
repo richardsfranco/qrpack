@@ -32,10 +32,43 @@ export interface Company {
 }
 
 export const AVAILABLE_PLANS = [
-  { value: 'starter', label: 'Starter' },
-  { value: 'basic', label: 'Basic' },
-  { value: 'pro', label: 'Pro' },
-  { value: 'enterprise', label: 'Enterprise' }
+  { 
+    value: 'starter', 
+    label: 'companySetup:starter',
+    features: [
+      'companySetup:starterFeature1',
+      'companySetup:starterFeature2'
+    ]
+  },
+  { 
+    value: 'basic', 
+    label: 'companySetup:basic',
+    features: [
+      'companySetup:basicFeature1',
+      'companySetup:basicFeature2',
+      'companySetup:basicFeature3'
+    ]
+  },
+  { 
+    value: 'pro', 
+    label: 'companySetup:pro',
+    features: [
+      'companySetup:proFeature1',
+      'companySetup:proFeature2',
+      'companySetup:proFeature3',
+      'companySetup:proFeature4'
+    ]
+  },
+  { 
+    value: 'enterprise', 
+    label: 'companySetup:enterprise',
+    features: [
+      'companySetup:enterpriseFeature1',
+      'companySetup:enterpriseFeature2',
+      'companySetup:enterpriseFeature3',
+      'companySetup:enterpriseFeature4'
+    ]
+  }
 ];
 
 export const AVAILABLE_LANGUAGES = [

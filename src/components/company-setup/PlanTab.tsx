@@ -11,7 +11,7 @@ interface PlanTabProps {
 
 export function PlanTab({ formData, handleInputChange, AVAILABLE_PLANS }: PlanTabProps) {
   const { t } = useTranslation(['companySetup']);
-  const selectedPlan = AVAILABLE_PLANS.find(plan => plan.value === formData.plan);
+  const selectedPlan = AVAILABLE_PLANS?.find(plan => plan.value === formData.plan);
 
   return (
     <>
@@ -29,7 +29,7 @@ export function PlanTab({ formData, handleInputChange, AVAILABLE_PLANS }: PlanTa
               <SelectValue placeholder={t('companySetup:selectPlan')} />
             </SelectTrigger>
             <SelectContent>
-              {AVAILABLE_PLANS.map((plan) => (
+              {AVAILABLE_PLANS?.map((plan) => (
                 <SelectItem key={plan.value} value={plan.value}>
                   {t(plan.label)}
                 </SelectItem>
@@ -38,7 +38,7 @@ export function PlanTab({ formData, handleInputChange, AVAILABLE_PLANS }: PlanTa
           </Select>
         </div>
 
-        {selectedPlan && (
+        {selectedPlan && selectedPlan.features && (
           <Card className="mt-4">
             <CardHeader>
               <CardTitle>{t(selectedPlan.label)}</CardTitle>

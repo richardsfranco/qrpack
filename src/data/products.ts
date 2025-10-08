@@ -36,6 +36,12 @@ export const products: Product[] = [
       es: 'Mantener en lugar seco y ventilado. Después de abierto, consumir en 7 días.'
     },
     warningImage: 'https://images.unsplash.com/photo-1602665742701-389671bc40c0?w=400&q=80',
+    description: {
+      pt: 'Biscoitos integrais feitos com ingredientes selecionados, ricos em fibras e com sabor irresistível. Perfeitos para um lanche saudável.',
+      en: 'Whole grain cookies made with selected ingredients, rich in fiber and with irresistible flavor. Perfect for a healthy snack.',
+      es: 'Galletas integrales hechas con ingredientes seleccionados, ricas en fibra y con sabor irresistible. Perfectas para un snack saludable.'
+    },
+    descriptionImage: 'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=800&q=80',
     recipe: {
       title: {
         pt: 'Torta de Biscoito',
@@ -133,6 +139,12 @@ export const products: Product[] = [
       en: 'Store in a cool, dry place.',
       es: 'Conservar en lugar fresco y seco.'
     },
+    description: {
+      pt: 'Café gourmet de grãos 100% arábica, torrado artesanalmente para preservar o aroma e sabor únicos. Ideal para apreciadores de café especial.',
+      en: 'Gourmet coffee with 100% arabica beans, artisanally roasted to preserve unique aroma and flavor. Ideal for specialty coffee lovers.',
+      es: 'Café gourmet de granos 100% arábica, tostado artesanalmente para preservar el aroma y sabor únicos. Ideal para amantes del café especial.'
+    },
+    descriptionImage: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=800&q=80',
     assemblySteps: [],
     manufacturer: {
       name: {
