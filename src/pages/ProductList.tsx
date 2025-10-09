@@ -57,6 +57,7 @@ interface Product {
   gramature: string;
   date: string;
   qrGenerated: boolean;
+  productImage?: string; // Imagem do produto
 }
 
 export default function ProductList() {
@@ -76,6 +77,7 @@ export default function ProductList() {
       gramature: '200g',
       date: '2024-01-15',
       qrGenerated: true,
+      productImage: 'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=400&h=400&fit=crop&crop=center',
     },
     {
       id: '2',
@@ -84,6 +86,7 @@ export default function ProductList() {
       gramature: '500g',
       date: '2024-01-14',
       qrGenerated: true,
+      productImage: 'https://images.unsplash.com/photo-1574168945971-78b2fdbf2d44?w=400&h=400&fit=crop&crop=center',
     },
     {
       id: '3',
@@ -92,6 +95,7 @@ export default function ProductList() {
       gramature: '60g',
       date: '2024-01-13',
       qrGenerated: false,
+      productImage: 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400&h=400&fit=crop&crop=center',
     },
     {
       id: '4',
@@ -100,6 +104,7 @@ export default function ProductList() {
       gramature: '1L',
       date: '2024-01-12',
       qrGenerated: true,
+      productImage: 'https://images.unsplash.com/photo-1622597467836-f3285f2131b8?w=400&h=400&fit=crop&crop=center',
     },
     {
       id: '5',
@@ -108,6 +113,7 @@ export default function ProductList() {
       gramature: '300g',
       date: '2024-01-11',
       qrGenerated: false,
+      productImage: 'https://images.unsplash.com/photo-1571115764595-644a1f56a55c?w=400&h=400&fit=crop&crop=center',
     },
   ]);
 
@@ -249,9 +255,20 @@ export default function ProductList() {
                   className="hover:bg-muted/50"
                 >
                   <TableCell className="font-medium">
-                    <Link to={`/products/${product.id}`} className="flex items-center space-x-2 hover:text-primary">
-                      <Package className="h-5 w-5 text-muted-foreground" />
-                      {product.name[currentLanguage] || product.name.pt}
+                    <Link to={`/products/${product.id}`} className="flex items-center space-x-3 hover:text-primary">
+                      {product.productImage ? (
+                        <img 
+                          src={product.productImage} 
+                          alt={product.name[currentLanguage] || product.name.pt}
+                          className="h-8 w-8 object-cover rounded-md border border-border"
+                          onError={(e) => {
+                            e.currentTarget.style.display = 'none';
+                            e.currentTarget.nextElementSibling?.classList.remove('hidden');
+                          }}
+                        />
+                      ) : null}
+                      <Package className={`h-5 w-5 text-muted-foreground ${product.productImage ? 'hidden' : ''}`} />
+                      <span>{product.name[currentLanguage] || product.name.pt}</span>
                     </Link>
                   </TableCell>
                   <TableCell>{getCategoryTranslation(product.category)}</TableCell>
