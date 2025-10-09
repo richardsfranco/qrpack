@@ -8,5 +8,6 @@
   "signInToYourAccount": "Acesse sua conta",
   "signInSuccess": "Login bem-sucedido!",
   "welcomeBack": "Bem-vindo de volta!",
-  "invalidCredentials": "Credenciais inválidas. Por favor, tente novamente."
+  "invalidCredentials": "Credenciais inválidas. Por favor, tente novamente.",
+  "fillAllFields": "Por favor, preencha todos os campos."
 }

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -13,7 +13,10 @@ import {
   Download,
   Filter,
   PackageSearch,
+  Loader2,
 } from 'lucide-react';
+import { useProducts, useDeleteProduct } from '@/hooks/useProducts';
+import { ProductPagination } from '@/components/ProductPagination';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -53,69 +56,57 @@ interface LocalizedText {
 interface Product {
   id: string;
   name: LocalizedText; // Corrigido: voltando para LocalizedText
+  description?: string;
+  sku?: string;
+  barcode?: string;
   category: string;
-  gramature: string;
+  subcategory?: string;
+  weight?: number;
   date: string;
   qrGenerated: boolean;
-  productImage?: string; // Imagem do produto
+  images?: string[]; // Array de imagens do produto
 }
 
 export default function ProductList() {
   const { t, i18n } = useTranslation(['productList', 'common']);
   const [searchTerm, setSearchTerm] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [selectedCategory, setSelectedCategory] = useState('');
+  const itemsPerPage = 10;
   const currentLanguage = i18n.language as keyof LocalizedText;
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [productToDelete, setProductToDelete] = useState<Product | null>(null);
   const qrCodeRef = useRef<HTMLDivElement>(null);
 
-  // Mock data for demonstration
-  const [products, setProducts] = useState<Product[]>([
-    {
-      id: '1',
-      name: { pt: 'Biscoito Integral', en: 'Whole Grain Cookie', es: 'Galleta Integral' },
-      category: 'food',
-      gramature: '200g',
-      date: '2024-01-15',
-      qrGenerated: true,
-      productImage: 'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=400&h=400&fit=crop&crop=center',
+  // React Query hooks
+  const { data: productsData, isLoading, error } = useProducts({
+    page: currentPage,
+    limit: itemsPerPage,
+    search: searchTerm,
+    category: selectedCategory,
+  });
+
+  const deleteProductMutation = useDeleteProduct();
+  const deleting = deleteProductMutation.isPending;
+
+  // Mapear produtos do Supabase para o formato esperado
+  const products: Product[] = (productsData?.products || []).map(product => ({
+    id: product.id,
+    name: {
+      pt: product.name || '',
+      en: product.name || '', // Por enquanto usando o mesmo nome
+      es: product.name || ''
     },
-    {
-      id: '2',
-      name: { pt: 'Cereal Matinal', en: 'Morning Cereal', es: 'Cereal Matutino' },
-      category: 'food',
-      gramature: '500g',
-      date: '2024-01-14',
-      qrGenerated: true,
-      productImage: 'https://images.unsplash.com/photo-1574168945971-78b2fdbf2d44?w=400&h=400&fit=crop&crop=center',
-    },
-    {
-      id: '3',
-      name: { pt: 'Barra de Proteína', en: 'Protein Bar', es: 'Barra de Proteína' },
-      category: 'supplements',
-      gramature: '60g',
-      date: '2024-01-13',
-      qrGenerated: false,
-      productImage: 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400&h=400&fit=crop&crop=center',
-    },
-    {
-      id: '4',
-      name: { pt: 'Suco Natural', en: 'Natural Juice', es: 'Jugo Natural' },
-      category: 'beverages',
-      gramature: '1L',
-      date: '2024-01-12',
-      qrGenerated: true,
-      productImage: 'https://images.unsplash.com/photo-1622597467836-f3285f2131b8?w=400&h=400&fit=crop&crop=center',
-    },
-    {
-      id: '5',
-      name: { pt: 'Granola Premium', en: 'Premium Granola', es: 'Granola Premium' },
-      category: 'food',
-      gramature: '300g',
-      date: '2024-01-11',
-      qrGenerated: false,
-      productImage: 'https://images.unsplash.com/photo-1571115764595-644a1f56a55c?w=400&h=400&fit=crop&crop=center',
-    },
-  ]);
+    description: product.description || '',
+    sku: product.sku || '',
+    barcode: product.barcode || '',
+    category: product.category || 'food',
+    subcategory: product.subcategory || '',
+    weight: product.weight || 0,
+    date: product.created_at ? new Date(product.created_at).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
+    qrGenerated: true, // Assumindo que todos têm QR code
+    images: product.images || []
+  }));
 
   const handleDuplicateProduct = (product: Product) => {
     const productToDuplicate = {
@@ -161,16 +152,13 @@ export default function ProductList() {
   };
 
   const confirmDeleteProduct = () => {
-    if (productToDelete) {
-      setProducts(products.filter((p) => p.id !== productToDelete.id));
-      console.log(`Produto ${productToDelete.name[currentLanguage] || productToDelete.name.pt} excluído`);
-      setProductToDelete(null);
-    }
+    if (!productToDelete) return;
+    deleteProductMutation.mutate(productToDelete.id, {
+      onSuccess: () => {
+        setProductToDelete(null);
+      }
+    });
   };
-
-  useEffect(() => {
-    localStorage.setItem('companySession', 'true');
-  }, []);
 
   const getCategoryTranslation = (category: string): string => {
     const categoryTranslations: Record<string, string> = {
@@ -181,13 +169,19 @@ export default function ProductList() {
     return categoryTranslations[category] || category;
   };
 
-  const filteredProducts = products.filter((product) => {
-    const productName = product.name[currentLanguage] || product.name.pt || '';
-    return (
-      productName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      product.category.toLowerCase().includes(searchTerm.toLowerCase())
-    );
-  });
+  // Resetar página quando busca ou categoria mudar
+  const handleSearchChange = (value: string) => {
+    setSearchTerm(value);
+    setCurrentPage(1);
+  };
+
+  const handleCategoryChange = (value: string) => {
+    setSelectedCategory(value);
+    setCurrentPage(1);
+  };
+
+  // Filtros locais para busca instantânea (opcional)
+  const filteredProducts = products;
 
   return (
     <AppLayout>
@@ -211,7 +205,7 @@ export default function ProductList() {
             <Input
               placeholder={t('productList:searchProducts')}
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={(e) => handleSearchChange(e.target.value)}
               className="pl-10"
             />
           </div>
@@ -219,27 +213,40 @@ export default function ProductList() {
             <DropdownMenuTrigger asChild>
               <Button variant="outline">
                 <Filter className="h-4 w-4 mr-2" />
-                {t('productList:filter')}
+                {selectedCategory ? getCategoryTranslation(selectedCategory) : t('productList:filter')}
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>{t('productList:filter')}</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem>{t('productList:all')}</DropdownMenuItem>
-              <DropdownMenuItem>{t('productList:food')}</DropdownMenuItem>
-              <DropdownMenuItem>{t('productList:beverages')}</DropdownMenuItem>
-              <DropdownMenuItem>{t('productList:supplements')}</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleCategoryChange('')}>{t('productList:all')}</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleCategoryChange('food')}>{t('productList:food')}</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleCategoryChange('beverages')}>{t('productList:beverages')}</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleCategoryChange('supplements')}>{t('productList:supplements')}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
 
-        {filteredProducts.length > 0 ? (
+        {isLoading ? (
+          <div className="flex justify-center items-center py-12">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            <span className="ml-2 text-muted-foreground">{t('common:loading')}...</span>
+          </div>
+        ) : error ? (
+          <div className="flex justify-center items-center py-12">
+            <div className="text-center">
+              <PackageSearch className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+              <p className="text-muted-foreground">Erro ao carregar produtos</p>
+            </div>
+          </div>
+        ) : filteredProducts.length > 0 ? (
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>{t('productList:product')}</TableHead>
                 <TableHead>{t('productList:category')}</TableHead>
-                <TableHead>{t('productList:gramature')}</TableHead>
+                <TableHead>SKU</TableHead>
+                <TableHead>Peso (g)</TableHead>
                 <TableHead>{t('productList:date')}</TableHead>
                 <TableHead>Ações</TableHead>
                 <TableHead>{t('productList:publicPage')}</TableHead>
@@ -256,9 +263,9 @@ export default function ProductList() {
                 >
                   <TableCell className="font-medium">
                     <Link to={`/products/${product.id}`} className="flex items-center space-x-3 hover:text-primary">
-                      {product.productImage ? (
+                      {product.images && product.images.length > 0 ? (
                         <img 
-                          src={product.productImage} 
+                          src={product.images[0]} 
                           alt={product.name[currentLanguage] || product.name.pt}
                           className="h-8 w-8 object-cover rounded-md border border-border"
                           onError={(e) => {
@@ -267,12 +274,13 @@ export default function ProductList() {
                           }}
                         />
                       ) : null}
-                      <Package className={`h-5 w-5 text-muted-foreground ${product.productImage ? 'hidden' : ''}`} />
+                      <Package className={`h-5 w-5 text-muted-foreground ${product.images && product.images.length > 0 ? 'hidden' : ''}`} />
                       <span>{product.name[currentLanguage] || product.name.pt}</span>
                     </Link>
                   </TableCell>
                   <TableCell>{getCategoryTranslation(product.category)}</TableCell>
-                  <TableCell>{product.gramature}</TableCell>
+                  <TableCell>{product.sku || '-'}</TableCell>
+                  <TableCell>{product.weight ? `${product.weight}g` : '-'}</TableCell>
                   <TableCell>{product.date}</TableCell>
                   <TableCell className="flex space-x-1">
                     <Button variant="ghost" size="icon" onClick={() => setSelectedProduct(product)} title={t('productList:viewQRCode')}>
@@ -291,8 +299,18 @@ export default function ProductList() {
                         <FilePenLine className="h-5 w-5" />
                       </Button>
                     </Link>
-                    <Button variant="ghost" size="icon" title={t('productList:deleteProduct')} onClick={() => handleDeleteProduct(product)}>
-                      <Trash2 className="h-5 w-5 text-destructive" />
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      title={t('productList:deleteProduct')} 
+                      onClick={() => handleDeleteProduct(product)}
+                      disabled={deleteProductMutation.isPending}
+                    >
+                      {deleteProductMutation.isPending ? (
+                        <Loader2 className="h-5 w-5 animate-spin text-destructive" />
+                      ) : (
+                        <Trash2 className="h-5 w-5 text-destructive" />
+                      )}
                     </Button>
                   </TableCell>
                   <TableCell>
@@ -304,7 +322,21 @@ export default function ProductList() {
               ))}
             </TableBody>
           </Table>
-        ) : (
+        ) : null}
+
+        {/* Paginação */}
+        {!isLoading && !error && productsData && productsData.totalPages > 1 && (
+          <ProductPagination
+            currentPage={currentPage}
+            totalPages={productsData.totalPages}
+            totalItems={productsData.totalCount}
+            itemsPerPage={itemsPerPage}
+            onPageChange={setCurrentPage}
+          />
+        )}
+
+        {/* Mensagem quando não há produtos */}
+        {!isLoading && !error && filteredProducts.length === 0 && (
           <div className="text-center py-12 border-2 border-dashed border-border rounded-lg">
             <div className="flex justify-center mb-4">
               <PackageSearch className="h-16 w-16 text-muted-foreground" />
@@ -357,11 +389,18 @@ export default function ProductList() {
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setProductToDelete(null)}>
+            <Button variant="outline" onClick={() => setProductToDelete(null)} disabled={!!deleting}>
               {t('productList:close')}
             </Button>
-            <Button variant="destructive" onClick={confirmDeleteProduct}>
-              {t('productList:confirm')}
+            <Button variant="destructive" onClick={confirmDeleteProduct} disabled={!!deleting}>
+              {deleting ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  {t('common:deleting')}...
+                </>
+              ) : (
+                t('productList:confirm')
+              )}
             </Button>
           </DialogFooter>
         </DialogContent>

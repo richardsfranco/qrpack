@@ -4,13 +4,13 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { ToggleLeft, ToggleRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Product, LocalizedText } from '@/types/product';
+import { Product as LocalProduct, LocalizedText } from '@/types/product';
 import { Company } from '@/types/company';
 import { MultiLanguageInput } from '@/components/product/MultiLanguageInput';
 
 interface ManufacturerTabProps {
-  formData: Partial<Product>;
-  setFormData: (data: Partial<Product>) => void;
+  formData: Partial<LocalProduct>;
+  setFormData: (data: Partial<LocalProduct>) => void;
   companyData: Company;
   useCompanyData: boolean;
   toggleCompanyData: (useCompany: boolean) => void;

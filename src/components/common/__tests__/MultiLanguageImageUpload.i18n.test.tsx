@@ -52,15 +52,16 @@ describe('MultiLanguageImageUpload - Internacionalização', () => {
     expect(uploadTexts.length).toBeGreaterThan(0)
   })
 
-  testInMultipleLanguages(
-    'deve renderizar textos de upload em diferentes idiomas',
-    (language) => {
-      const expectedTexts = {
-        pt: 'Carregar',
-        en: 'Upload',
-        es: 'Cargar'
-      }
-      
+  it('deve renderizar textos de upload em diferentes idiomas', () => {
+    const expectedTexts = {
+      pt: 'Carregar',
+      en: 'Upload',
+      es: 'Cargar'
+    }
+    
+    const languages = ['pt', 'en', 'es'] as const
+    
+    languages.forEach(language => {
       const { unmount } = renderWithI18n(
         <MultiLanguageImageUpload 
           label="Test Images" 
@@ -71,12 +72,12 @@ describe('MultiLanguageImageUpload - Internacionalização', () => {
       )
       
       // Verifica se o texto de upload está presente (pode haver múltiplos)
-      const uploadTexts = screen.getAllByText(expectedTexts[language as keyof typeof expectedTexts])
+      const uploadTexts = screen.getAllByText(expectedTexts[language])
       expect(uploadTexts.length).toBeGreaterThan(0)
       
       unmount()
-    }
-  )
+    })
+  })
 
   it('deve manter a funcionalidade de múltiplos idiomas independente da tradução', () => {
     const languages = ['pt', 'en', 'es']

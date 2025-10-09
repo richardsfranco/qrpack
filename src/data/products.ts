@@ -62,6 +62,7 @@ export const products: Product[] = [
     },
     assemblySteps: [
       {
+        id: '1',
         text: {
           pt: 'Abra a embalagem com cuidado pela lateral',
           en: 'Open the package carefully from the side',
@@ -70,6 +71,7 @@ export const products: Product[] = [
         image: 'https://images.unsplash.com/photo-1625398407796-82650a8c135f?w=400&q=80'
       },
       {
+        id: '2',
         text: {
           pt: 'Retire os biscoitos delicadamente para não quebrar',
           en: 'Remove the cookies gently to avoid breaking',
@@ -78,6 +80,7 @@ export const products: Product[] = [
         image: 'https://images.unsplash.com/photo-1548365328-8c6db3220e4c?w=400&q=80'
       },
       {
+        id: '3',
         text: {
           pt: 'Sirva em um prato e aproveite com sua bebida favorita',
           en: 'Serve on a plate and enjoy with your favorite drink',

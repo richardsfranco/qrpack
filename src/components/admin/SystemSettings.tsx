@@ -262,3 +262,131 @@ export function SystemSettings() {
                     </p>
                   </div>
                   <Switch
+                    checked={config.emailVerificationRequired}
+                    onCheckedChange={(checked) => setConfig({...config, emailVerificationRequired: checked})}
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center gap-4">
+                <Button onClick={() => handleSave('Sistema')} disabled={loading}>
+                  <Save className="h-4 w-4 mr-2" />
+                  Salvar Configurações
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Security Settings */}
+        <TabsContent value="security">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Shield className="h-5 w-5" />
+                Configurações de Segurança
+              </CardTitle>
+              <CardDescription>
+                Configure parâmetros de segurança do sistema
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <Label htmlFor="sessionTimeout">Timeout de Sessão (horas)</Label>
+                  <Input
+                    id="sessionTimeout"
+                    type="number"
+                    value={config.sessionTimeout}
+                    onChange={(e) => setConfig({...config, sessionTimeout: e.target.value})}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="passwordMinLength">Tamanho Mínimo da Senha</Label>
+                  <Input
+                    id="passwordMinLength"
+                    type="number"
+                    value={config.passwordMinLength}
+                    onChange={(e) => setConfig({...config, passwordMinLength: e.target.value})}
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between">
+                <div className="space-y-0.5">
+                  <Label>Exigir Senha Forte</Label>
+                  <p className="text-sm text-muted-foreground">
+                    Senha deve conter maiúsculas, minúsculas, números e símbolos
+                  </p>
+                </div>
+                <Switch
+                  checked={config.requireStrongPassword}
+                  onCheckedChange={(checked) => setConfig({...config, requireStrongPassword: checked})}
+                />
+              </div>
+
+              <div className="flex items-center gap-4">
+                <Button onClick={() => handleSave('Segurança')} disabled={loading}>
+                  <Save className="h-4 w-4 mr-2" />
+                  Salvar Configurações
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Notifications Settings */}
+        <TabsContent value="notifications">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Bell className="h-5 w-5" />
+                Configurações de Notificações
+              </CardTitle>
+              <CardDescription>
+                Configure notificações do sistema
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <Label>Notificações por Email</Label>
+                    <p className="text-sm text-muted-foreground">
+                      Enviar notificações importantes por email
+                    </p>
+                  </div>
+                  <Switch
+                    checked={config.emailNotifications}
+                    onCheckedChange={(checked) => setConfig({...config, emailNotifications: checked})}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <Label>Alertas do Sistema</Label>
+                    <p className="text-sm text-muted-foreground">
+                      Mostrar alertas de sistema na interface
+                    </p>
+                  </div>
+                  <Switch
+                    checked={config.systemAlerts}
+                    onCheckedChange={(checked) => setConfig({...config, systemAlerts: checked})}
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center gap-4">
+                <Button onClick={() => handleSave('Notificações')} disabled={loading}>
+                  <Save className="h-4 w-4 mr-2" />
+                  Salvar Configurações
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}

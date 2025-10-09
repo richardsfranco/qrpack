@@ -50,10 +50,6 @@ export default function CompanySetup() {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
-  const handleImageUpload = (url: string) => {
-    handleInputChange('logo', url);
-  };
-
   const formatTaxId = (value: string) => {
     const numbers = value.replace(/\D/g, '');
     if (formData.country === 'BR' && numbers.length <= 14) {
@@ -149,9 +145,7 @@ export default function CompanySetup() {
                     <BasicDataTab
                       formData={formData}
                       handleInputChange={handleInputChange}
-                      handleImageUpload={handleImageUpload}
                       formatTaxId={formatTaxId}
-                      AVAILABLE_LANGUAGES={AVAILABLE_LANGUAGES}
                     />
                   </TabsContent>
 
@@ -160,7 +154,6 @@ export default function CompanySetup() {
                       formData={formData}
                       handleInputChange={handleInputChange}
                       formatZipCode={formatZipCode}
-                      COUNTRIES={COUNTRIES}
                     />
                   </TabsContent>
 

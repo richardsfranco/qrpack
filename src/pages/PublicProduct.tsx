@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -59,7 +59,7 @@ export default function PublicProduct() {
   const [isCompanyUser, setIsCompanyUser] = useState(false);
   
   // Função para simular carregamento de dados com possibilidade de erro
-  const loadProductData = async (productId: string) => {
+  const loadProductData = useCallback(async (productId: string) => {
     try {
       setLoading(true);
       setError(null);
@@ -77,10 +77,10 @@ export default function PublicProduct() {
       
       // Se chegou até aqui, carregamento foi bem-sucedido
       setLoading(false);
-    } catch (err: any) {
+    } catch (err: unknown) {
       setLoading(false);
       
-      const errorType = err.message;
+      const errorType = err instanceof Error ? err.message : 'UNKNOWN_ERROR';
       switch (errorType) {
         case 'PRODUCT_NOT_FOUND':
           setError({
@@ -143,13 +143,13 @@ export default function PublicProduct() {
           });
       }
     }
-  };
+  }, [t]);
 
   useEffect(() => {
     if (id) {
       loadProductData(id);
     }
-  }, [id]);
+  }, [id, loadProductData]);
 
   useEffect(() => {
     // Verificar se é usuário da empresa baseado em:
@@ -326,6 +326,29 @@ export default function PublicProduct() {
             {/* Content */}
             <main className="px-4 pb-4 space-y-4">
               <div className="space-y-4">
+                {/* Product Description */}
+                {(product.description || product.descriptionImage) && (
+                  <Card className="overflow-hidden">
+                    <div className="p-3 space-y-3">
+                      {product.description && (
+                        <p className="text-muted-foreground text-sm leading-relaxed">
+                          {getLocalizedText(product.description)}
+                        </p>
+                      )}
+                      
+                      {product.descriptionImage && (
+                        <div className="rounded-lg overflow-hidden">
+                          <img
+                            src={product.descriptionImage}
+                            alt="Imagem informativa do produto"
+                            className="w-full h-auto object-cover"
+                          />
+                        </div>
+                      )}
+                    </div>
+                  </Card>
+                )}
+
                 {/* Assembly Steps */}
                 {product.assemblySteps.length > 0 && (
                   <Card className="overflow-hidden">
@@ -470,13 +493,6 @@ export default function PublicProduct() {
 
                 {/* Manufacturer Info */}
                 <Card className="overflow-hidden">
-                  <div className="bg-muted p-3 border-b">
-                    <h2 className="text-lg font-semibold text-foreground flex items-center">
-                      <Factory className="h-4 w-4 mr-2" />
-                      {t('productForm:manufacturerInfo')}
-                    </h2>
-                  </div>
-                  
                   <div className="p-3 space-y-3">
                     {/* Logo e Nome do Fabricante */}
                     <div className="flex items-center space-x-3">

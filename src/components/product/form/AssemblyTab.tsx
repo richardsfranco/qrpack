@@ -4,12 +4,12 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { MultiLanguageInput } from '@/components/product/MultiLanguageInput';
 import { ImageUpload } from '@/components/product/ImageUpload';
-import { Product, AssemblyStep } from '@/types/product';
+import { Product as LocalProduct, AssemblyStep } from '@/types/product';
 import { Plus, Trash2 } from 'lucide-react';
 
 interface AssemblyTabProps {
-  formData: Partial<Product>;
-  setFormData: (data: Partial<Product>) => void;
+  formData: Partial<LocalProduct>;
+  setFormData: (data: Partial<LocalProduct>) => void;
   errors?: Record<string, string>;
   validateField?: (fieldName: string, value: unknown) => boolean;
   getFieldError?: (fieldName: string) => string | undefined;

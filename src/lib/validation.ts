@@ -58,19 +58,31 @@ export const manufacturerSchema = z.object({
 export const productSchema = z.object({
   id: z.string().optional(),
   name: localizedTextSchemaPortugueseOnly, // Apenas português obrigatório
+  description: z.string().optional(),
+  sku: z.string().optional(),
+  barcode: z.string().optional(),
   category: z.string().min(1, 'Categoria é obrigatória'),
-  gramature: z.string().optional(),
-  productImage: z.string().optional(),
+  subcategory: z.string().optional(),
+  weight: z.number().optional(),
+  dimensions: z.object({
+    width: z.number().optional(),
+    height: z.number().optional(),
+    depth: z.number().optional(),
+    unit: z.string().optional(),
+  }).optional(),
+  images: z.array(z.string()).optional(),
+  videos: z.array(z.string()).optional(),
+  documents: z.array(z.string()).optional(),
   netWeight: optionalLocalizedTextSchema.optional(), // Agora opcional
   nutritionalInfo: optionalLocalizedTextSchema.optional(),
   ingredients: optionalLocalizedTextSchema.optional(), // Agora opcional
   allergens: optionalLocalizedTextSchema.optional(), // Agora opcional
   warningText: optionalLocalizedTextSchema.optional(), // Agora opcional
-  warningImage: z.string().optional(),
   recipe: recipeSchema.optional(),
   assemblySteps: z.array(assemblyStepSchema).default([]),
   manufacturer: manufacturerSchema.optional(), // Agora opcional
   qrCode: z.string().optional(),
+  metadata: z.record(z.any()).optional(),
   createdAt: z.date().optional(),
   updatedAt: z.date().optional(),
 });
@@ -81,9 +93,19 @@ export const partialProductSchema = productSchema.partial();
 // Schemas específicos para cada aba do formulário
 export const basicDataSchema = z.object({
   name: localizedTextSchemaPortugueseOnly, // Apenas português obrigatório
+  description: z.string().optional(),
+  sku: z.string().optional(),
+  barcode: z.string().optional(),
   category: z.string().min(1, 'Categoria é obrigatória'),
-  gramature: z.string().optional(),
-  productImage: z.string().optional(),
+  subcategory: z.string().optional(),
+  weight: z.number().optional(),
+  dimensions: z.object({
+    width: z.number().optional(),
+    height: z.number().optional(),
+    depth: z.number().optional(),
+    unit: z.string().optional(),
+  }).optional(),
+  images: z.array(z.string()).optional(),
   netWeight: optionalLocalizedTextSchema.optional(), // Agora opcional
   ingredients: optionalLocalizedTextSchema.optional(), // Agora opcional
 });

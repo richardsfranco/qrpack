@@ -34,14 +34,14 @@ export function ImageUpload({
       // Validar formato
       const fileExtension = file.name.split('.').pop()?.toUpperCase();
       if (!fileExtension || !acceptedFormats.includes(fileExtension)) {
-        setError(t('invalidImageFormat', { formats: acceptedFormats.join(', ') }));
+        setError(t('common:invalidImageFormat', { formats: acceptedFormats.join(', ') }));
         return;
       }
       
       // Validar tamanho
       const fileSizeInMB = file.size / (1024 * 1024);
       if (fileSizeInMB > maxSize) {
-        setError(t('imageTooLarge', { maxSize }));
+        setError(t('common:imageTooLarge', { maxSize }));
         return;
       }
       
@@ -111,6 +111,9 @@ export function ImageUpload({
           >
             <Upload className="h-10 w-10 text-muted-foreground mb-3" />
             <span className="text-sm text-muted-foreground">{t('common:clickToUpload')}</span>
+            <span className="text-xs text-muted-foreground mt-1">
+              {t('common:fileFormats')}
+            </span>
           </motion.div>
         </label>
       )}

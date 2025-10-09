@@ -59,7 +59,8 @@ describe('Consistência das Traduções', () => {
       keys.forEach(key => {
         const translations = supportedLanguages.map(lang => {
           const langTranslations = testTranslations[lang as keyof typeof testTranslations]
-          return langTranslations[namespace as keyof typeof langTranslations][key as keyof typeof langTranslations[typeof namespace]]
+          const namespaceTranslations = langTranslations[namespace as keyof typeof langTranslations]
+          return (namespaceTranslations as any)[key]
         })
         
         // Verifica se nem todas as traduções são iguais (exceto para casos especiais como "Email")

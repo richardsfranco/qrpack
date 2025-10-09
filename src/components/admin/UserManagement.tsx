@@ -21,7 +21,7 @@ import { Badge } from '@/components/ui/badge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useToast } from '@/hooks/use-toast';
-import { adminService } from '@/services/adminService';
+import { adminService, type UserFilters } from '@/services/adminService';
 
 interface User {
   id: string;
@@ -52,14 +52,17 @@ export function UserManagement() {
   const loadUsers = async () => {
     try {
       setLoading(true);
-      const filters = {
-        plan: filterPlan !== 'all' ? filterPlan : undefined,
-        status: filterStatus !== 'all' ? filterStatus : undefined,
+      const filters: UserFilters = {
+        plan: filterPlan !== 'all' ? filterPlan as 'starter' | 'basic' | 'pro' | 'enterprise' : undefined,
+        status: filterStatus !== 'all' ? filterStatus as 'active' | 'suspended' | 'pending' : undefined,
         search: searchTerm || undefined
       };
       
       const response = await adminService.getUsers(currentPage, 20, filters);
-      setUsers(response.users);
+      setUsers(response.users.map((u: any) => ({
+        ...u,
+        status: u.status === 'active' ? 'active' : u.status === 'suspended' ? 'suspended' : 'pending'
+      })));
       setTotalPages(response.totalPages);
     } catch (error) {
       toast({
@@ -82,16 +85,16 @@ export function UserManagement() {
       switch (action) {
         case 'activate':
           // await adminService.activateUser(userId);
-          toast({ title: t('success'), description: t('userActivated') });
+          toast({ title: t('admin:success'), description: t('admin:userActivated') });
           break;
         case 'deactivate':
           // await adminService.deactivateUser(userId);
-          toast({ title: t('success'), description: t('userDeactivated') });
+          toast({ title: t('admin:success'), description: t('admin:userDeactivated') });
           break;
         case 'delete':
-            if (confirm(t('confirmDeleteUser'))) {
+            if (confirm(t('admin:confirmDeleteUser'))) {
             // await adminService.deleteUser(userId);
-            toast({ title: t('success'), description: t('userDeleted') });
+            toast({ title: t('admin:success'), description: t('admin:userDeleted') });
           }
           break;
       }
@@ -118,9 +121,9 @@ export function UserManagement() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h2 className="text-2xl font-bold">{t('userManagement')}</h2>
+        <h2 className="text-2xl font-bold">{t('admin:userManagement')}</h2>
         <p className="text-muted-foreground">
-          {t('userManagementDescription')}
+          {t('admin:userManagementDescription')}
         </p>
       </div>
 
@@ -132,7 +135,7 @@ export function UserManagement() {
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
-                  placeholder={t('searchByNameOrEmail')}
+                  placeholder={t('admin:searchByNameOrEmail')}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
@@ -143,31 +146,31 @@ export function UserManagement() {
             
             <Select value={filterPlan} onValueChange={setFilterPlan}>
               <SelectTrigger className="w-40">
-                <SelectValue placeholder={t('plan')} />
+                <SelectValue placeholder={t('admin:plan')} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">{t('allPlans')}</SelectItem>
-                <SelectItem value="starter">{t('starter')}</SelectItem>
-                <SelectItem value="basic">{t('basic')}</SelectItem>
-                <SelectItem value="pro">{t('pro')}</SelectItem>
-                <SelectItem value="enterprise">{t('enterprise')}</SelectItem>
+                <SelectItem value="all">{t('admin:allPlans')}</SelectItem>
+                <SelectItem value="starter">{t('admin:starter')}</SelectItem>
+                <SelectItem value="basic">{t('admin:basic')}</SelectItem>
+                <SelectItem value="pro">{t('admin:pro')}</SelectItem>
+                <SelectItem value="enterprise">{t('admin:enterprise')}</SelectItem>
               </SelectContent>
             </Select>
 
             <Select value={filterStatus} onValueChange={setFilterStatus}>
               <SelectTrigger className="w-40">
-                <SelectValue placeholder={t('status')} />
+                <SelectValue placeholder={t('admin:status')} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">{t('all')}</SelectItem>
-                <SelectItem value="active">{t('active')}</SelectItem>
-                <SelectItem value="inactive">{t('inactive')}</SelectItem>
+                <SelectItem value="all">{t('admin:all')}</SelectItem>
+                <SelectItem value="active">{t('admin:active')}</SelectItem>
+                <SelectItem value="inactive">{t('admin:inactive')}</SelectItem>
               </SelectContent>
             </Select>
 
             <Button onClick={handleSearch}>
               <Search className="h-4 w-4 mr-2" />
-              {t('search')}
+              {t('admin:search')}
             </Button>
           </div>
         </CardContent>
@@ -176,9 +179,9 @@ export function UserManagement() {
       {/* Users Table */}
       <Card>
         <CardHeader>
-          <CardTitle>{t('users')} ({users.length})</CardTitle>
+          <CardTitle>{t('admin:users')} ({users.length})</CardTitle>
           <CardDescription>
-            {t('usersListDescription')}
+            {t('admin:usersListDescription')}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -190,13 +193,13 @@ export function UserManagement() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>{t('user')}</TableHead>
-                  <TableHead>{t('plan')}</TableHead>
-                  <TableHead>{t('country')}</TableHead>
-                  <TableHead>{t('status')}</TableHead>
-                  <TableHead>{t('lastActivity')}</TableHead>
-                  <TableHead>{t('createdAt')}</TableHead>
-                  <TableHead className="text-right">{t('actions')}</TableHead>
+                  <TableHead>{t('admin:user')}</TableHead>
+                  <TableHead>{t('admin:plan')}</TableHead>
+                  <TableHead>{t('admin:country')}</TableHead>
+                  <TableHead>{t('admin:status')}</TableHead>
+                  <TableHead>{t('admin:lastActivity')}</TableHead>
+                  <TableHead>{t('admin:createdAt')}</TableHead>
+                  <TableHead className="text-right">{t('admin:actions')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

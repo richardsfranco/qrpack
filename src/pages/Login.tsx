@@ -9,28 +9,48 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/contexts/AuthContext';
 
 export default function Login() {
   const { t } = useTranslation(['login', 'common']);
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (!email || !password) {
+      toast({
+        title: t('common:error'),
+        description: t('login:fillAllFields'),
+        variant: 'destructive',
+      });
+      return;
+    }
+
     setLoading(true);
     
-    // Simulate login
-    setTimeout(() => {
+    try {
+      await login(email, password);
       toast({
         title: t('login:signInSuccess'),
         description: t('login:welcomeBack'),
       });
       navigate('/dashboard');
+    } catch (error: any) {
+      console.error('Erro no login:', error);
+      toast({
+        title: t('common:error'),
+        description: error.message || t('login:invalidCredentials'),
+        variant: 'destructive',
+      });
+    } finally {
       setLoading(false);
-    }, 1000);
+    }
   };
   
   return (

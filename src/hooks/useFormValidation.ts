@@ -7,7 +7,7 @@ export interface ValidationError {
 }
 
 export interface UseFormValidationOptions<T> {
-  schema: z.ZodSchema<T>;
+  schema: z.ZodType<T>;
   validateOnChange?: boolean;
   validateOnBlur?: boolean;
 }
@@ -59,15 +59,22 @@ export function useFormValidation<T>({
       // Cria um objeto temporário com apenas o campo sendo validado
       const fieldData = { [fieldName]: value };
       
-      // Tenta validar usando o schema parcial
-      const partialSchema = schema.partial();
+      // Tenta validar usando o schema parcial se for um ZodObject
+      let partialSchema;
+      if ('partial' in schema && typeof schema.partial === 'function') {
+        partialSchema = (schema as any).partial();
+      } else {
+        // Se não for um ZodObject, usa o schema original
+        partialSchema = schema;
+      }
+      
       const result = partialSchema.safeParse(fieldData);
       
       if (result.success) {
         clearFieldError(fieldName);
         return true;
       } else {
-        const fieldError = result.error.errors.find(err => 
+        const fieldError = result.error.errors.find((err: any) => 
           err.path.join('.') === fieldName
         );
         if (fieldError) {

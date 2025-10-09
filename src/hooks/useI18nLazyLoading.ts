@@ -56,7 +56,9 @@ export const useI18nLazyLoading = (
       setError(null)
       
       // Carrega todos os namespaces para o idioma especificado
-      const namespacesToLoad = namespaces.length > 0 ? namespaces : i18n.options.ns || []
+      const defaultNs = i18n.options.ns || []
+      const nsArray = Array.isArray(defaultNs) ? defaultNs : [defaultNs]
+      const namespacesToLoad = namespaces.length > 0 ? namespaces : nsArray
       
       await Promise.all(
         namespacesToLoad.map(async (ns) => {

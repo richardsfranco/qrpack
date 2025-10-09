@@ -6,7 +6,8 @@
   "dontHaveAccount": "Don't have an account?",
   "signUp": "Sign Up",
   "signInToYourAccount": "Sign in to your account",
-  "signInSuccess": "Sign in successful!",
+  "signInSuccess": "Login successful!",
   "welcomeBack": "Welcome back!",
-  "invalidCredentials": "Invalid credentials. Please try again."
+  "invalidCredentials": "Invalid credentials. Please try again.",
+  "fillAllFields": "Please fill in all fields."
 }

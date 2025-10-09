@@ -34,20 +34,34 @@ export interface Manufacturer {
 export interface Product {
   id: string;
   name: LocalizedText; // Corrigido: volta para LocalizedText conforme dados reais
+  description?: LocalizedText;
+  sku?: string;
+  barcode?: string;
   category: string;
-  gramature?: string; // Gramatura da embalagem (ex: "250g", "500ml", "1kg")
+  subcategory?: string;
+  weight?: number;
+  dimensions?: {
+    width?: number;
+    height?: number;
+    depth?: number;
+    unit?: string;
+  };
+  images?: string[];
+  videos?: string[];
+  documents?: string[];
+  // Propriedades específicas de imagem para compatibilidade com o código existente
   productImage?: string;
-  description?: LocalizedText; // Descrição do produto (máximo 300 caracteres)
-  descriptionImage?: string; // Imagem da descrição (JPG/PNG, 5MB max, 800x600px recomendado)
+  descriptionImage?: string;
+  warningImage?: string;
   netWeight: LocalizedText;
   nutritionalInfo?: LocalizedText; // URLs das imagens das tabelas nutricionais por idioma
   ingredients: LocalizedText;
   allergens: LocalizedText;
   warningText: LocalizedText;
-  warningImage?: string;
   recipe?: Recipe;
   assemblySteps: AssemblyStep[];
   manufacturer: Manufacturer;
+  metadata?: Record<string, any>;
   qrCode?: string;
   createdAt?: Date;
   updatedAt?: Date;

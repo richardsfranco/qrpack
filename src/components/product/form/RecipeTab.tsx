@@ -2,11 +2,11 @@ import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { MultiLanguageInput } from '@/components/product/MultiLanguageInput';
 import { ImageUpload } from '@/components/product/ImageUpload';
-import { Product, LocalizedText } from '@/types/product';
+import { Product as LocalProduct, LocalizedText } from '@/types/product';
 
 interface RecipeTabProps {
-  formData: Partial<Product>;
-  setFormData: (data: Partial<Product>) => void;
+  formData: Partial<LocalProduct>;
+  setFormData: (data: Partial<LocalProduct>) => void;
   errors?: Record<string, string>;
   validateField?: (fieldName: string, value: unknown) => boolean;
   getFieldError?: (fieldName: string) => string | undefined;

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Package, Mail, Lock } from 'lucide-react';
+import { Package, Mail, Lock, User } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/common/Logo';
@@ -9,12 +9,14 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
+import { authService } from '@/services/authService';
 
 export default function Register() {
   const { t } = useTranslation(['register', 'common']);
   const navigate = useNavigate();
   const { toast } = useToast();
   const [formData, setFormData] = useState({
+    name: '',
     email: '',
     password: '',
     confirmPassword: ''
@@ -35,15 +37,36 @@ export default function Register() {
     
     setLoading(true);
     
-    // Simulate registration
-    setTimeout(() => {
+    try {
+      const { user, error } = await authService.register({
+        email: formData.email,
+        password: formData.password,
+        name: formData.name
+      });
+      
+      if (error) {
+        toast({
+          title: t('common:error'),
+          description: error.message,
+          variant: "destructive"
+        });
+        return;
+      }
+      
       toast({
         title: t('login:accountCreated'),
         description: t('login:accountCreatedDescription'),
       });
       navigate('/company-setup');
+    } catch (error) {
+      toast({
+        title: t('common:error'),
+        description: t('common:serverError'),
+        variant: "destructive"
+      });
+    } finally {
       setLoading(false);
-    }, 1000);
+    }
   };
   
   return (
@@ -68,6 +91,22 @@ export default function Register() {
         
         <Card className="p-6 shadow-lg bg-card/95 backdrop-blur">
           <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="name">{t('common:name')}</Label>
+              <div className="relative">
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  id="name"
+                  type="text"
+                  placeholder={t('common:namePlaceholder')}
+                  value={formData.name}
+                  onChange={(e) => setFormData({...formData, name: e.target.value})}
+                  className="pl-10"
+                  required
+                />
+              </div>
+            </div>
+            
             <div className="space-y-2">
               <Label htmlFor="email">{t('login:email')}</Label>
               <div className="relative">

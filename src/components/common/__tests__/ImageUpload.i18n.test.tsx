@@ -5,9 +5,8 @@ import { ImageUpload } from '../../product/ImageUpload'
 
 describe('ImageUpload - Internacionalização', () => {
   const mockProps = {
-    onImageUpload: () => {},
-    currentImage: null,
-    label: 'Test Label'
+    label: 'Test Label',
+    onChange: () => {}
   }
 
   it('deve renderizar textos em português', () => {
@@ -31,9 +30,10 @@ describe('ImageUpload - Internacionalização', () => {
     expect(screen.getByText('PNG, JPG, GIF hasta 10MB')).toBeInTheDocument()
   })
 
-  testInMultipleLanguages(
-    'deve renderizar textos de upload em diferentes idiomas',
-    (language) => {
+  it('deve renderizar textos de upload em diferentes idiomas', () => {
+    testInMultipleLanguages(
+      <ImageUpload label="Test Image" onChange={() => {}} />,
+      (language) => {
       const expectedTexts = {
          pt: { upload: 'Clique para carregar', formats: 'PNG, JPG, GIF até 10MB' },
          en: { upload: 'Click to upload', formats: 'PNG, JPG, GIF up to 10MB' },
@@ -50,8 +50,8 @@ describe('ImageUpload - Internacionalização', () => {
       expect(screen.getByText(texts.formats)).toBeInTheDocument()
       
       unmount()
-    }
-  )
+    })
+  })
 
   it('deve manter a funcionalidade independente do idioma', () => {
     const languages = ['pt', 'en', 'es']

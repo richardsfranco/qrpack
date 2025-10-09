@@ -22,14 +22,24 @@ const CONFIG = {
   ],
   // Padrões para detectar chaves de tradução no código
   translationPatterns: [
-    // t("key") ou t('key') ou t(`key`)
-    /t\s*\(\s*['"`]([^'"`]+)['"`]/g,
-    // t("namespace:key") ou t('namespace:key')
-    /t\s*\(\s*['"`]([^'"`]+:[^'"`]+)['"`]/g,
+    // t("key") ou t('key') ou t(`key`) - mais específico para evitar false positives
+    /\bt\s*\(\s*['"`]([a-zA-Z][a-zA-Z0-9_.-]*(?::[a-zA-Z][a-zA-Z0-9_.-]*)?)['"`]/g,
     // useTranslation hook com namespace
-    /useTranslation\s*\(\s*['"`]([^'"`]+)['"`]/g,
+    /useTranslation\s*\(\s*['"`]([a-zA-Z][a-zA-Z0-9_.-]+)['"`]/g,
     // i18n.t("key")
-    /i18n\.t\s*\(\s*['"`]([^'"`]+)['"`]/g
+    /i18n\.t\s*\(\s*['"`]([a-zA-Z][a-zA-Z0-9_.-]*(?::[a-zA-Z][a-zA-Z0-9_.-]*)?)['"`]/g
+  ],
+  
+  // Padrões para ignorar (false positives comuns)
+  ignorePatterns: [
+    /\.split\s*\(\s*['"`][^'"`]*['"`]\)/g,
+    /\.createElement\s*\(\s*['"`][^'"`]*['"`]\)/g,
+    /\.getContext\s*\(\s*['"`][^'"`]*['"`]\)/g,
+    /canvas/,
+    /2d/,
+    /^[a-z]$/,
+    /^\.$/, 
+    /^\/$/
   ]
 };
 
@@ -107,12 +117,30 @@ class TranslationValidator {
       const lines = content.split('\n');
       
       lines.forEach((line, lineIndex) => {
-        CONFIG.translationPatterns.forEach(pattern => {
+        CONFIG.translationPatterns.forEach((pattern, patternIndex) => {
           let match;
           const regex = new RegExp(pattern.source, pattern.flags);
           
           while ((match = regex.exec(line)) !== null) {
             const key = match[1];
+            
+            // Ignorar namespaces do useTranslation (padrão index 1)
+            if (patternIndex === 1 && line.includes('useTranslation')) {
+              continue;
+            }
+            
+            // Verificar se a chave deve ser ignorada (false positive)
+            const shouldIgnore = CONFIG.ignorePatterns.some(ignorePattern => {
+              if (ignorePattern.test) {
+                return ignorePattern.test(key) || ignorePattern.test(line);
+              }
+              return false;
+            });
+            
+            if (shouldIgnore) {
+              continue;
+            }
+            
             usedKeys.add(key);
             
             keyDetails.push({

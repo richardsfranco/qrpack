@@ -1,7 +1,7 @@
 import { AdminDashboardData, UserStats, SystemStats, QRCodeRedirection, CompanyWithStats, ActivityLog } from '@/types/admin';
 import { Company } from '@/types/company';
 
-interface UserFilters {
+export interface UserFilters {
   plan?: 'starter' | 'basic' | 'pro' | 'enterprise';
   country?: string;
   status?: 'active' | 'suspended' | 'pending';
@@ -15,7 +15,7 @@ interface SystemConfig {
 }
 
 class AdminService {
-  private baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001/api';
+  private baseUrl = (import.meta as any).env?.VITE_API_BASE_URL || 'http://localhost:3001/api';
 
   // Dashboard Data
   async getDashboardData(): Promise<AdminDashboardData> {
@@ -196,10 +196,11 @@ class AdminService {
   }
 
   async getSystemConfig(): Promise<SystemConfig> {
+    const env = (import.meta as any).env || {};
     return {
-      qrBaseUrl: import.meta.env.VITE_QR_BASE_URL || '',
-      maxFileSize: import.meta.env.VITE_MAX_FILE_SIZE || '5242880',
-      allowedFileTypes: import.meta.env.VITE_ALLOWED_FILE_TYPES || 'image/jpeg,image/png,image/webp'
+      qrBaseUrl: env.VITE_QR_BASE_URL || '',
+      maxFileSize: env.VITE_MAX_FILE_SIZE || '5242880',
+      allowedFileTypes: env.VITE_ALLOWED_FILE_TYPES || 'image/jpeg,image/png,image/webp'
     };
   }
 }

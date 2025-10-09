@@ -23,15 +23,15 @@ describe('LoadingComponent - Internacionalização', () => {
   })
 
   it('deve renderizar corretamente em todos os idiomas suportados', () => {
+    const expectedTexts = {
+      pt: 'Carregando...',
+      en: 'Loading...',
+      es: 'Cargando...'
+    }
+    
     testInMultipleLanguages(
-      'deve renderizar o texto de carregamento em diferentes idiomas',
+      <LoadingComponent />,
       (language) => {
-        const expectedTexts = {
-          pt: 'Carregando...',
-          en: 'Loading...',
-          es: 'Cargando...'
-        }
-        
         const { unmount } = renderWithI18n(<LoadingComponent />, { language })
         
         expect(screen.getByText(expectedTexts[language as keyof typeof expectedTexts])).toBeInTheDocument()

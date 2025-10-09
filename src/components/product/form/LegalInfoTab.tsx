@@ -3,11 +3,11 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Label } from '@/components/ui/label';
 import { MultiLanguageInput } from '@/components/product/MultiLanguageInput';
 import { MultiLanguageImageUpload } from '@/components/product/MultiLanguageImageUpload';
-import { Product, LocalizedText } from '@/types/product';
+import { Product as LocalProduct } from '@/types/product';
 
 interface LegalInfoTabProps {
-  formData: Partial<Product>;
-  setFormData: (data: Partial<Product>) => void;
+  formData: Partial<LocalProduct>;
+  setFormData: (data: Partial<LocalProduct>) => void;
   errors?: Record<string, string>;
   validateField?: (fieldName: string, value: unknown) => boolean;
   getFieldError?: (fieldName: string) => string | undefined;

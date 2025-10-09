@@ -29,8 +29,6 @@
   "saving": "Guardando...",
   "requiredFieldsError": "Error de Campos Requeridos",
   "fillAllRequiredFields": "Por favor, rellene todos los campos obligatorios",
-  "error": "Error",
-  "errorOccurred": "Ocurrió un error",
   "tryAgain": "Intentar de Nuevo",
   "productNotFound": "Producto no encontrado",
   "productNotLoaded": "El producto no se pudo cargar.",
@@ -81,5 +79,12 @@
   "saveProduct": "Guardar Producto",
   "qrCodeShareSave": "Compartir y Guardar Código QR",
   "download": "Descargar",
-  "add": "Agregar"
+  "add": "Agregar",
+  "error": "Error",
+  "errorOccurred": "Ocurrió un error",
+  "checkFormErrors": "Verificar errores del formulario",
+  "charactersExceeded": "Caracteres excedidos",
+  "charactersRemaining": "Caracteres restantes",
+  "invalidImageFormat": "Formato de imagen inválido",
+  "imageTooLarge": "Imagen demasiado grande"
 }

@@ -1,3 +1,5 @@
+import { Company } from './company';
+
 export interface AdminUser {
   id: string;
   email: string;
@@ -14,17 +16,7 @@ export interface AdminPermission {
   actions: ('read' | 'write' | 'delete' | 'manage')[];
 }
 
-export interface SystemStats {
-  totalUsers: number;
-  totalCompanies: number;
-  totalProducts: number;
-  totalQRCodes: number;
-  activeUsers: number;
-  qrScansToday: number;
-  qrScansThisMonth: number;
-  planDistribution: PlanStats[];
-  recentActivity: ActivityLog[];
-}
+
 
 export interface PlanStats {
   plan: 'starter' | 'basic' | 'pro' | 'enterprise';
@@ -33,16 +25,7 @@ export interface PlanStats {
   revenue: number;
 }
 
-export interface ActivityLog {
-  id: string;
-  userId: string;
-  userEmail: string;
-  action: string;
-  resource: string;
-  details: string;
-  timestamp: string;
-  ipAddress?: string;
-}
+
 
 export interface QRCodeConfig {
   id: string;

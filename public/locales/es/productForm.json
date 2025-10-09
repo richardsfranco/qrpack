@@ -72,5 +72,7 @@
   "description": "Descripción",
   "productDescriptionLabel": "Acerca del Producto",
   "productDescriptionPlaceholder": "Describe las características principales del producto",
-  "productDescriptionImageLabel": "Imagen de la Descripción"
+  "productDescriptionImageLabel": "Imagen de la Descripción",
+  "stepDescription": "Descripción del paso",
+  "stepImage": "Imagen del paso"
 }

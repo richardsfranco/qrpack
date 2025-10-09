@@ -69,8 +69,8 @@ export function QRRedirectionManager() {
       if (editingRedirection) {
         await adminService.updateQRRedirection(editingRedirection.id, formData);
         toast({
-          title: t('success'),
-          description: t('redirectionUpdatedSuccess')
+          title: t('admin:success'),
+          description: t('admin:redirectionUpdatedSuccess')
         });
       } else {
         await adminService.createQRRedirection({
@@ -78,8 +78,8 @@ export function QRRedirectionManager() {
           createdBy: 'current-admin-id' // Substituir pelo ID do admin atual
         });
         toast({
-          title: t('success'),
-          description: t('redirectionCreatedSuccess')
+          title: t('admin:success'),
+          description: t('admin:redirectionCreatedSuccess')
         });
       }
       
@@ -89,8 +89,8 @@ export function QRRedirectionManager() {
       loadRedirections();
     } catch (error) {
       toast({
-        title: t('error'),
-        description: t('errorSavingRedirection'),
+        title: t('admin:error'),
+        description: t('admin:errorSavingRedirection'),
         variant: "destructive"
       });
     }
@@ -110,19 +110,19 @@ export function QRRedirectionManager() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm(t('confirmDeleteRedirection'))) return;
+    if (!confirm(t('admin:confirmDeleteRedirection'))) return;
     
     try {
       await adminService.deleteQRRedirection(id);
       toast({
-        title: t('success'),
-        description: t('redirectionDeletedSuccess')
+        title: t('admin:success'),
+        description: t('admin:redirectionDeletedSuccess')
       });
       loadRedirections();
     } catch (error) {
       toast({
-        title: t('error'),
-        description: t('errorDeletingRedirection'),
+        title: t('admin:error'),
+        description: t('admin:errorDeletingRedirection'),
         variant: "destructive"
       });
     }
@@ -156,45 +156,45 @@ export function QRRedirectionManager() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold">{t('redirectionManagement')}</h2>
+          <h2 className="text-2xl font-bold">{t('admin:redirectionManagement')}</h2>
           <p className="text-muted-foreground">
-            {t('redirectionManagementDescription')}
+            {t('admin:redirectionManagementDescription')}
           </p>
         </div>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
             <Button onClick={() => { resetForm(); setEditingRedirection(null); }}>
               <Plus className="h-4 w-4 mr-2" />
-              {t('newRedirection')}
+              {t('admin:newRedirection')}
             </Button>
           </DialogTrigger>
           <DialogContent className="max-w-2xl">
             <DialogHeader>
               <DialogTitle>
-                {editingRedirection ? t('edit') : t('create')} {t('redirection')}
+                {editingRedirection ? t('admin:edit') : t('admin:create')} {t('admin:redirection')}
               </DialogTitle>
               <DialogDescription>
-                {t('configureRedirection')}
+                {t('admin:configureRedirection')}
               </DialogDescription>
             </DialogHeader>
             
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="originalUrl">{t('originalUrl')}</Label>
+                  <Label htmlFor="originalUrl">{t('admin:originalUrl')}</Label>
                   <Input
                     id="originalUrl"
-                    placeholder={t('originalUrlPlaceholder')}
+                    placeholder={t('admin:originalUrlPlaceholder')}
                     value={formData.originalUrl}
                     onChange={(e) => setFormData({...formData, originalUrl: e.target.value})}
                     required
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="redirectUrl">{t('destinationUrl')}</Label>
+                  <Label htmlFor="redirectUrl">{t('admin:destinationUrl')}</Label>
                   <Input
                     id="redirectUrl"
-                    placeholder={t('destinationUrlPlaceholder')}
+                    placeholder={t('admin:destinationUrlPlaceholder')}
                     value={formData.redirectUrl}
                     onChange={(e) => setFormData({...formData, redirectUrl: e.target.value})}
                     required
@@ -265,22 +265,22 @@ export function QRRedirectionManager() {
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
-                  placeholder={t('searchByUrlOrDescription')}
+                  placeholder={t('admin:searchByUrlOrDescription')}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="pl-10"
                 />
               </div>
             </div>
-            <Select value={filterType} onValueChange={(value: any) => setFilterType(value)}>
+            <Select value={filterType} onValueChange={(value: 'all' | 'global' | 'company') => setFilterType(value)}>
               <SelectTrigger className="w-48">
                 <Filter className="h-4 w-4 mr-2" />
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">{t('all')}</SelectItem>
-                <SelectItem value="global">{t('globals')}</SelectItem>
-                <SelectItem value="company">{t('byCompany')}</SelectItem>
+                <SelectItem value="all">{t('admin:all')}</SelectItem>
+                <SelectItem value="global">{t('admin:globals')}</SelectItem>
+                <SelectItem value="company">{t('admin:byCompany')}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -296,7 +296,7 @@ export function QRRedirectionManager() {
         ) : filteredRedirections.length === 0 ? (
           <Card>
             <CardContent className="pt-6 text-center">
-              <p className="text-muted-foreground">{t('noRedirectionsFound')}</p>
+              <p className="text-muted-foreground">{t('admin:noRedirectionsFound')}</p>
             </CardContent>
           </Card>
         ) : (
@@ -316,23 +316,23 @@ export function QRRedirectionManager() {
                       <Building className="h-4 w-4 text-green-500" />
                     )}
                     <Badge variant={redirection.isActive ? 'default' : 'secondary'}>
-                      {redirection.isActive ? t('active') : t('inactive')}
+                      {redirection.isActive ? t('admin:active') : t('admin:inactive')}
                     </Badge>
                     <Badge variant="outline">
-                      {redirection.isGlobal ? t('global') : t('company')}
+                      {redirection.isGlobal ? t('admin:global') : t('admin:company')}
                     </Badge>
                   </div>
                   
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 text-sm">
-                      <span className="font-medium">{t('from')}:</span>
+                      <span className="font-medium">{t('admin:from')}:</span>
                       <code className="bg-muted px-2 py-1 rounded text-xs">
                         {redirection.originalUrl}
                       </code>
                       <ExternalLink className="h-3 w-3 text-muted-foreground" />
                     </div>
                     <div className="flex items-center gap-2 text-sm">
-                      <span className="font-medium">{t('to')}:</span>
+                      <span className="font-medium">{t('admin:to')}:</span>
                       <code className="bg-muted px-2 py-1 rounded text-xs">
                         {redirection.redirectUrl}
                       </code>
@@ -347,7 +347,7 @@ export function QRRedirectionManager() {
                   )}
                   
                   <div className="text-xs text-muted-foreground mt-2">
-                    {t('createdAt')} {new Date(redirection.createdAt).toLocaleString()}
+                    {t('admin:createdAt')} {new Date(redirection.createdAt).toLocaleString()}
                   </div>
                 </div>
                 

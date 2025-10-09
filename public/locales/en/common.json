@@ -81,5 +81,10 @@
   "download": "Download",
   "add": "Add",
   "error": "Error",
-  "errorOccurred": "An error occurred"
+  "errorOccurred": "An error occurred",
+  "checkFormErrors": "Check form errors",
+  "charactersExceeded": "Characters exceeded",
+  "charactersRemaining": "Characters remaining",
+  "invalidImageFormat": "Invalid image format",
+  "imageTooLarge": "Image too large"
 }

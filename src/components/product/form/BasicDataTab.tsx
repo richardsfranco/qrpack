@@ -7,11 +7,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { MultiLanguageInput } from '@/components/product/MultiLanguageInput';
 import { MultiLanguageTextarea } from '@/components/product/MultiLanguageTextarea';
 import { ImageUpload } from '@/components/product/ImageUpload';
-import { Product, LocalizedText } from '@/types/product';
+import { Product as LocalProduct, LocalizedText } from '@/types/product';
 
 interface BasicDataTabProps {
-  formData: Partial<Product>;
-  setFormData: (data: Partial<Product>) => void;
+  formData: Partial<LocalProduct>;
+  setFormData: (data: Partial<LocalProduct>) => void;
   categories: string[];
   setShowCategoryDialog: (show: boolean) => void;
   errors?: Record<string, string>;
@@ -88,8 +88,8 @@ export function BasicDataTab({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="productImage">{t('productForm:productImage')}</Label>
             <ImageUpload
+              label={t('productForm:productImage')}
               value={formData.productImage}
               onChange={(value) => handleInputChange('productImage', value)}
             />

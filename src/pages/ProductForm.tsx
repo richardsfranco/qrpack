@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { Save, QrCode, Package, Scale, ChefHat, Settings, ArrowRight, ArrowLeft, Info, AlertCircle } from 'lucide-react';
+import { Save, QrCode, Package, Scale, ChefHat, Utensils, ArrowRight, ArrowLeft, Info, AlertCircle } from 'lucide-react';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -10,11 +10,13 @@ import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
-import { Product, LocalizedText } from '@/types/product';
+import { Product as LocalProduct, LocalizedText } from '@/types/product';
 import { Company } from '@/types/company';
+import { ProductWithTranslations } from '@/services/productService';
 import { QRCodeSVG } from 'qrcode.react';
 import { useFormValidation } from '@/hooks/useFormValidation';
 import { productSchema, validateProduct } from '@/lib/validation';
+import { productService } from '@/services/productService';
 
 // Importando os componentes de aba (removido ManufacturerTab)
 import { BasicDataTab } from '@/components/product/form/BasicDataTab';
@@ -25,9 +27,14 @@ import { AssemblyTab } from '@/components/product/form/AssemblyTab';
 export default function ProductForm() {
   const { t } = useTranslation(['productForm', 'common']);
   const navigate = useNavigate();
+  const { id } = useParams<{ id: string }>();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
+  const [loadingProduct, setLoadingProduct] = useState(false);
   const [activeTab, setActiveTab] = useState('basic');
+  
+  // Detectar se está em modo de edição
+  const isEditing = Boolean(id);
   
   // Hook de validação
   const {
@@ -53,7 +60,7 @@ export default function ProductForm() {
     'Alimentos', 'Bebidas', 'Suplementos', 'Cosméticos', 'Produtos de Limpeza', 'Eletrônicos', 'Brinquedos', 'Roupas', 'Medicamentos',
   ]);
 
-  const [formData, setFormData] = useState<Partial<Product>>({
+  const [formData, setFormData] = useState<Partial<LocalProduct>>({
     name: emptyLocalizedText,
     category: '',
     productImage: '',
@@ -78,9 +85,80 @@ export default function ProductForm() {
   const [newCategory, setNewCategory] = useState('');
   // Removido useCompanyData pois não é mais necessário
 
-  // Removido companyData e funções relacionadas ao fabricante (loadCompanyData, toggleCompanyData)
+  // Função para carregar dados do produto existente
+  const loadProductData = async (productId: string) => {
+    setLoadingProduct(true);
+    try {
+      const { product, error } = await productService.getProductById(productId);
+      
+      if (error || !product) {
+        toast({
+          title: t('common:error'),
+          description: t('common:productNotFound'),
+          variant: "destructive"
+        });
+        navigate('/products');
+        return;
+      }
 
+      // Mapear dados do produto para o formulário
+      // Como o ProductWithTranslations vem do Supabase, precisamos mapear para a estrutura local
+      const productName = product.translations?.find(t => t.language === 'pt')?.name || '';
+      const productDescription = product.translations?.find(t => t.language === 'pt')?.description || '';
+      
+      setFormData({
+        id: product.id,
+        name: {
+          pt: productName,
+          en: product.translations?.find(t => t.language === 'en')?.name || '',
+          es: product.translations?.find(t => t.language === 'es')?.name || ''
+        },
+        description: {
+          pt: productDescription,
+          en: product.translations?.find(t => t.language === 'en')?.description || '',
+          es: product.translations?.find(t => t.language === 'es')?.description || ''
+        },
+        category: product.category || '',
+        sku: product.sku || '',
+        barcode: product.barcode || '',
+        subcategory: product.subcategory || '',
+        weight: product.weight || undefined,
+        dimensions: product.dimensions ? JSON.parse(product.dimensions) : undefined,
+        images: product.images || [],
+        videos: product.videos || [],
+        documents: product.documents || [],
+        productImage: product.images?.[0] || '',
+        // Campos que não existem no Supabase mas são necessários para o formulário local
+        netWeight: emptyLocalizedText,
+        nutritionalInfo: emptyLocalizedText,
+        ingredients: emptyLocalizedText,
+        allergens: emptyLocalizedText,
+        warningText: emptyLocalizedText,
+        assemblySteps: [],
+        recipe: {
+          title: emptyLocalizedText,
+          ingredients: emptyLocalizedText,
+          instructions: emptyLocalizedText,
+        }
+      });
+    } catch (error) {
+      console.error('Erro ao carregar produto:', error);
+      toast({
+        title: t('common:error'),
+        description: t('common:errorLoadingProduct'),
+        variant: "destructive"
+      });
+    } finally {
+      setLoadingProduct(false);
+    }
+  };
 
+  // Carregar dados do produto se estiver editando
+  useEffect(() => {
+    if (isEditing && id) {
+      loadProductData(id);
+    }
+  }, [isEditing, id]);
 
   const handleAddCategory = () => {
     if (newCategory && !categories.includes(newCategory)) {
@@ -98,7 +176,7 @@ export default function ProductForm() {
     const isFormValid = validate(formData);
     
     if (!isFormValid) {
-      // Encontrar a primeira aba com erro para navegar até ela (removido manufacturer)
+      // Encontrar a primeira aba com erro para navegar até ela
       const errorFields = Object.keys(errors);
       let targetTab = 'basic';
       
@@ -122,16 +200,55 @@ export default function ProductForm() {
     setLoading(true);
     setIsProcessing(true);
 
-    setTimeout(() => {
-      const generatedId = Date.now().toString();
-      const url = `${window.location.origin}/product/${generatedId}`;
+    try {
+      // Preparar dados para envio
+      const productData = {
+        name: formData.name?.pt || '',
+        description: formData.name?.pt || '',
+        category: formData.category || '',
+        images: formData.productImage ? [formData.productImage] : [],
+        // Adicionar outros campos conforme necessário
+      };
+
+      let result;
+      let productId;
+
+      if (isEditing && id) {
+        // Atualizar produto existente
+        result = await productService.updateProduct(id, productData);
+        productId = id;
+      } else {
+        // Criar novo produto
+        result = await productService.createProduct(productData);
+        productId = result.product?.id;
+      }
+
+      if (result.error || !productId) {
+        throw new Error(result.error?.message || 'Erro ao salvar produto');
+      }
+
+      // Gerar QR Code
+      const url = `${window.location.origin}/product/${productId}`;
       setQrCodeUrl(url);
       setShowQRCode(true);
+      clearErrors();
+      
+      toast({ 
+        title: isEditing ? t('common:productUpdatedSuccess') : t('common:productCreatedSuccess'), 
+        description: t('common:qrCodeGenerated') 
+      });
+
+    } catch (error) {
+      console.error('Erro ao salvar produto:', error);
+      toast({
+        title: t('common:error'),
+        description: error instanceof Error ? error.message : t('common:errorSavingProduct'),
+        variant: "destructive"
+      });
+    } finally {
       setLoading(false);
       setIsProcessing(false);
-      clearErrors();
-      toast({ title: t('common:productCreatedSuccess'), description: t('common:qrCodeGenerated') });
-    }, 2000);
+    }
   };
 
   const downloadQRCode = () => {
@@ -169,9 +286,16 @@ export default function ProductForm() {
         <header className="mb-8">
           <h1 className="text-3xl font-bold tracking-tight text-foreground flex items-center">
             <Package className="mr-3 text-primary" />
-            {t('productForm:newProduct')}
+            {isEditing ? t('productForm:editProduct') : t('productForm:newProduct')}
           </h1>
-          <p className="text-muted-foreground mt-1">{t('productForm:newPackageSubtitle')}</p>
+          <p className="text-muted-foreground mt-1">
+            {isEditing ? t('productForm:editPackageSubtitle') : t('productForm:newPackageSubtitle')}
+          </p>
+          {loadingProduct && (
+            <div className="mt-2 text-sm text-muted-foreground">
+              {t('common:loading')}...
+            </div>
+          )}
         </header>
 
         <form onSubmit={handleSubmit}>
@@ -204,7 +328,7 @@ export default function ProductForm() {
                 <ChefHat className="mr-2 h-4 w-4" />{t('productForm:recipeTab')}
               </TabsTrigger>
               <TabsTrigger value="assembly">
-                <Settings className="mr-2 h-4 w-4" />{t('productForm:assemblyTab')}
+                <Utensils className="mr-2 h-4 w-4" />{t('productForm:assemblyTab')}
               </TabsTrigger>
             </TabsList>
 

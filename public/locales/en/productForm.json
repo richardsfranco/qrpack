@@ -72,5 +72,7 @@
   "description": "Description",
   "productDescriptionLabel": "About the Product",
   "productDescriptionPlaceholder": "Describe the main characteristics of the product",
-  "productDescriptionImageLabel": "Description Image"
+  "productDescriptionImageLabel": "Description Image",
+  "stepDescription": "Step description",
+  "stepImage": "Step image"
 }

@@ -32,16 +32,12 @@ export default function AdminLogin() {
     setIsLoading(true);
 
     try {
-      const success = await login(email, password);
+      await login(email, password);
       
-      if (success) {
-        toast({
-          title: t('admin:loginSuccess'),
-          description: t('admin:welcomeToAdminPanel'),
-        });
-      } else {
-        setError(t('admin:incorrectCredentials'));
-      }
+      toast({
+        title: t('admin:loginSuccess'),
+        description: t('admin:welcomeToAdminPanel'),
+      });
     } catch (error) {
       setError(t('admin:serverError'));
     } finally {
