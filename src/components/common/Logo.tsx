@@ -2,7 +2,7 @@ import { cn } from '@/lib/utils';
 
 interface LogoProps {
   className?: string;
-  size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl';
+  size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl' | '6xl' | 'responsive';
   showText?: boolean;
   variant?: 'horizontal' | 'vertical';
 }
@@ -16,6 +16,8 @@ const sizeClasses = {
   '3xl': 'h-20 w-20',
   '4xl': 'h-28 w-28',
   '5xl': 'h-40 w-40',
+  '6xl': 'h-[150px] w-[150px]',
+  'responsive': 'h-8 w-8 sm:h-12 sm:w-12 md:h-16 md:w-16 lg:h-20 lg:w-20 xl:h-[150px] xl:w-[150px]',
 };
 
 const logoSources = {
