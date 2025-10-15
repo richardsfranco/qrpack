@@ -2,6 +2,7 @@ export interface Company {
   id: string;
   name: string;
   taxId: string; // CNPJ/CPF/EIN
+  tax_id?: string; // Alias para compatibilidade com Supabase
   primaryLanguage: 'pt' | 'en' | 'es';
   
   // Address
@@ -12,11 +13,16 @@ export interface Company {
   city: string;
   state: string;
   country: string;
+  address?: any; // Para compatibilidade com dados JSON do Supabase
   
   // Contacts
   contactEmail: string;
+  phone?: string;
   supportEmail?: string;
   website?: string;
+  
+  // Logo
+  logo_url?: string;
   
   // Social Media
   facebook?: string;

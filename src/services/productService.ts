@@ -46,6 +46,8 @@ class ProductService {
 
       const productData: ProductInsert = {
         company_id: companyId,
+        name: data.name, // Campo obrigatório adicionado
+        description: data.description || null,
         sku: data.sku || null,
         barcode: data.barcode || null,
         category: data.category || null,

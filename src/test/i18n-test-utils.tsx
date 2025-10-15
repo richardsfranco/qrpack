@@ -17,7 +17,10 @@ const testTranslations = {
       edit: 'Editar',
       cancel: 'Cancelar',
       confirm: 'Confirmar',
-      close: 'Fechar'
+      close: 'Fechar',
+      products: 'Produtos',
+      newProduct: 'Novo Produto',
+      editProduct: 'Editar Produto'
     },
     productForm: {
       productName: 'Nome do Produto',
@@ -25,6 +28,19 @@ const testTranslations = {
       category: 'Categoria',
       price: 'Preço',
       saveProduct: 'Salvar Produto'
+    },
+    productList: {
+      managePackages: 'Gerencie suas embalagens e QR Codes',
+      searchProducts: 'Buscar produtos...',
+      filter: 'Filtrar',
+      viewQRCode: 'Ver QR Code',
+      duplicateProduct: 'Duplicar Produto',
+      deleteProduct: 'Excluir Produto',
+      viewPublicPage: 'Ver Página Pública',
+      confirmDeletion: 'Confirmar Exclusão',
+      close: 'Fechar',
+      confirm: 'Confirmar',
+      downloadQRCode: 'Baixar QR Code'
     },
     login: {
       email: 'Email',
@@ -44,7 +60,10 @@ const testTranslations = {
       edit: 'Edit',
       cancel: 'Cancel',
       confirm: 'Confirm',
-      close: 'Close'
+      close: 'Close',
+      products: 'Products',
+      newProduct: 'New Product',
+      editProduct: 'Edit Product'
     },
     productForm: {
       productName: 'Product Name',
@@ -52,6 +71,19 @@ const testTranslations = {
       category: 'Category',
       price: 'Price',
       saveProduct: 'Save Product'
+    },
+    productList: {
+      managePackages: 'Manage your packages and QR Codes',
+      searchProducts: 'Search products...',
+      filter: 'Filter',
+      viewQRCode: 'View QR Code',
+      duplicateProduct: 'Duplicate Product',
+      deleteProduct: 'Delete Product',
+      viewPublicPage: 'View Public Page',
+      confirmDeletion: 'Confirm Deletion',
+      close: 'Close',
+      confirm: 'Confirm',
+      downloadQRCode: 'Download QR Code'
     },
     login: {
       email: 'Email',
@@ -71,7 +103,10 @@ const testTranslations = {
       edit: 'Editar',
       cancel: 'Cancelar',
       confirm: 'Confirmar',
-      close: 'Cerrar'
+      close: 'Cerrar',
+      products: 'Productos',
+      newProduct: 'Nuevo Producto',
+      editProduct: 'Editar Producto'
     },
     productForm: {
       productName: 'Nombre del Producto',
@@ -79,6 +114,19 @@ const testTranslations = {
       category: 'Categoría',
       price: 'Precio',
       saveProduct: 'Guardar Producto'
+    },
+    productList: {
+      managePackages: 'Gestiona tus paquetes y códigos QR',
+      searchProducts: 'Buscar productos...',
+      filter: 'Filtrar',
+      viewQRCode: 'Ver código QR',
+      duplicateProduct: 'Duplicar Producto',
+      deleteProduct: 'Eliminar Producto',
+      viewPublicPage: 'Ver Página Pública',
+      confirmDeletion: 'Confirmar Eliminación',
+      close: 'Cerrar',
+      confirm: 'Confirmar',
+      downloadQRCode: 'Descargar código QR'
     },
     login: {
       email: 'Correo',
