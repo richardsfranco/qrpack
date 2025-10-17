@@ -203,6 +203,24 @@ class AdminService {
       allowedFileTypes: env.VITE_ALLOWED_FILE_TYPES || 'image/jpeg,image/png,image/webp'
     };
   }
+
+  // Create real user via backend API
+  async createUser(payload: { email: string; password: string; name: string; companyName?: string; plan?: 'starter' | 'basic' | 'pro' | 'enterprise'; }) {
+    const res = await fetch(`${this.baseUrl}/admin/users`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    let data: any = null;
+    try {
+      data = await res.json();
+    } catch {}
+    if (!res.ok) {
+      const msg = (data && (data.error || data.message)) || `Erro ${res.status}`;
+      throw new Error(msg);
+    }
+    return data.user;
+  }
 }
 
 export const adminService = new AdminService();

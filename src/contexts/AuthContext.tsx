@@ -83,9 +83,32 @@ export function AuthProvider({ children }: AuthProviderProps) {
         };
         
         setUser(userData);
+        return;
       }
+
+      // Fallback quando o perfil não é carregado (RLS ou ausência de linha)
+      const fallbackRole: 'user' = 'user';
+      const fallbackName = (supabaseUser.user_metadata && (supabaseUser.user_metadata.name || supabaseUser.user_metadata.full_name)) || supabaseUser.email || '';
+      const fallbackUser: User = {
+        id: supabaseUser.id,
+        email: supabaseUser.email || '',
+        name: fallbackName,
+        role: fallbackRole,
+        permissions: getPermissionsByRole(fallbackRole),
+      };
+      setUser(fallbackUser);
     } catch (error) {
       console.error('Erro ao carregar dados do usuário:', error);
+      // Mesmo em erro, garantir que sessão válida deixa o app autenticado
+      const fallbackRole: 'user' = 'user';
+      const fallbackName = (supabaseUser.user_metadata && (supabaseUser.user_metadata.name || supabaseUser.user_metadata.full_name)) || supabaseUser.email || '';
+      setUser({
+        id: supabaseUser.id,
+        email: supabaseUser.email || '',
+        name: fallbackName,
+        role: fallbackRole,
+        permissions: getPermissionsByRole(fallbackRole),
+      });
     }
   };
 
