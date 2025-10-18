@@ -90,23 +90,29 @@ export default function ProductList() {
   const deleting = deleteProductMutation.isPending;
 
   // Mapear produtos do Supabase para o formato esperado
-  const products: Product[] = (productsData?.products || []).map(product => ({
-    id: product.id,
-    name: {
-      pt: product.name || '',
-      en: product.name || '', // Por enquanto usando o mesmo nome
-      es: product.name || ''
-    },
-    description: product.description || '',
-    sku: product.sku || '',
-    barcode: product.barcode || '',
-    category: product.category || 'food',
-    subcategory: product.subcategory || '',
-    weight: product.weight || 0,
-    date: product.created_at ? new Date(product.created_at).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
-    qrGenerated: true, // Assumindo que todos têm QR code
-    images: product.images || []
-  }));
+  const products: Product[] = (productsData?.products || []).map(product => {
+    const pt = product.translations?.find((t: any) => t.language === 'pt');
+    const en = product.translations?.find((t: any) => t.language === 'en');
+    const es = product.translations?.find((t: any) => t.language === 'es');
+
+    return {
+      id: product.id,
+      name: {
+        pt: pt?.name || product.name || '',
+        en: en?.name || product.name || '',
+        es: es?.name || product.name || ''
+      },
+      description: pt?.description || product.description || '',
+      sku: product.sku || '',
+      barcode: product.barcode || '',
+      category: product.category || 'food',
+      subcategory: product.subcategory || '',
+      weight: product.weight || 0,
+      date: product.created_at ? new Date(product.created_at).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
+      qrGenerated: true,
+      images: product.images || []
+    } as unknown as Product;
+  });
 
   const handleDuplicateProduct = (product: Product) => {
     const productToDuplicate = {

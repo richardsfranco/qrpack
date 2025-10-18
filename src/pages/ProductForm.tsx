@@ -56,9 +56,7 @@ export default function ProductForm() {
   // Removido 'manufacturer' do tabOrder
   const tabOrder = ['basic', 'legal', 'recipe', 'assembly'];
 
-  const [categories, setCategories] = useState<string[]>([
-    'Alimentos', 'Bebidas', 'Suplementos', 'Cosméticos', 'Produtos de Limpeza', 'Eletrônicos', 'Brinquedos', 'Roupas', 'Medicamentos',
-  ]);
+  const [categories, setCategories] = useState<string[]>([]);
 
   const [formData, setFormData] = useState<Partial<LocalProduct>>({
     name: emptyLocalizedText,
@@ -159,6 +157,25 @@ export default function ProductForm() {
       loadProductData(id);
     }
   }, [isEditing, id]);
+
+  // Carregar categorias do banco para a empresa atual
+  useEffect(() => {
+    let isMounted = true;
+    async function loadCategories() {
+      try {
+        const { categories, error } = await productService.getCurrentCompanyCategories();
+        if (!error && isMounted) {
+          setCategories(categories);
+        } else if (error) {
+          console.error('Erro ao carregar categorias:', error);
+        }
+      } catch (err) {
+        console.error('Erro ao carregar categorias:', err);
+      }
+    }
+    loadCategories();
+    return () => { isMounted = false; };
+  }, []);
 
   const handleAddCategory = () => {
     if (newCategory && !categories.includes(newCategory)) {
@@ -404,7 +421,7 @@ export default function ProductForm() {
               <QRCodeSVG id="qr-code-svg" value={qrCodeUrl} size={256} />
             </div>
             <DialogFooter className="sm:justify-between">
-              <Button type="button" variant="secondary" onClick={() => navigate('/')}>{t('common:close')}</Button>
+              <Button type="button" variant="secondary" onClick={() => navigate('/products')}>{t('common:close')}</Button>
               <Button type="button" onClick={downloadQRCode}>{t('common:download')}</Button>
             </DialogFooter>
           </DialogContent>
@@ -414,10 +431,10 @@ export default function ProductForm() {
           <DialogContent>
             <DialogHeader>
               <DialogTitle>{t('productForm:addNewCategory')}</DialogTitle>
-              <DialogDescription>{t('productForm:enterNewCategoryName')}</DialogDescription>
+              <DialogDescription>{t('productForm:addNewCategoryDescription')}</DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-4">
-              <Input value={newCategory} onChange={(e) => setNewCategory(e.target.value)} placeholder={t('productForm:categoryName')} />
+              <Input value={newCategory} onChange={(e) => setNewCategory(e.target.value)} placeholder={t('productForm:categoryNamePlaceholder')} />
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={() => setShowCategoryDialog(false)}>{t('common:cancel')}</Button>

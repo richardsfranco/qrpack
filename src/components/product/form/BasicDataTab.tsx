@@ -59,32 +59,35 @@ export function BasicDataTab({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-2">
             <Label htmlFor="category">{t('productForm:category')} <span className="text-destructive">*</span></Label>
-            <Select
-              value={formData.category}
-              onValueChange={(value) => handleInputChange('category', value)}
-            >
-              <SelectTrigger className={getFieldError?.('category') ? 'border-red-500' : ''}>
-                <SelectValue placeholder={t('productForm:selectCategory')} />
-              </SelectTrigger>
-              <SelectContent>
-                {categories.map(cat => <SelectItem key={cat} value={cat}>{cat}</SelectItem>)}
-              </SelectContent>
-            </Select>
+
+            {/* Agrupar botão e dropdown com espaço maior entre eles */}
+            <div className="space-y-8">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setShowCategoryDialog(true)}
+                className="w-full"
+              >
+                <Plus className="mr-2 h-4 w-4" />
+                {t('productForm:addNewCategory')}
+              </Button>
+              
+              <Select
+                value={formData.category}
+                onValueChange={(value) => handleInputChange('category', value)}
+              >
+                <SelectTrigger className={getFieldError?.('category') ? 'border-red-500' : ''}>
+                  <SelectValue placeholder={t('productForm:selectCategory')} />
+                </SelectTrigger>
+                <SelectContent>
+                  {categories.map(cat => <SelectItem key={cat} value={cat}>{cat}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
             {getFieldError?.('category') && (
               <p className="text-sm text-red-500 mt-1">{getFieldError('category')}</p>
             )}
-            
-            {/* Botão para adicionar nova categoria */}
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setShowCategoryDialog(true)}
-              className="w-full mt-2"
-            >
-              <Plus className="mr-2 h-4 w-4" />
-              {t('productForm:addNewCategory')}
-            </Button>
           </div>
 
           <div className="space-y-2">

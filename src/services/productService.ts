@@ -112,28 +112,50 @@ class ProductService {
   // Obter companyId do usuário autenticado
   private async getUserCompanyId(): Promise<string | null> {
     try {
-      const { data: { user } } = await supabase.auth.getUser()
+      const { data: { user } } = await supabase.auth.getUser();
       
       if (!user) {
-        throw new Error('Usuário não autenticado')
+        throw new Error('Usuário não autenticado');
       }
 
+      // Seleciona a empresa ativa mais recente (evita erro quando há múltiplas linhas)
       const { data, error } = await supabase
         .from('user_companies')
-        .select('company_id')
+        .select('company_id, updated_at, joined_at')
         .eq('user_id', user.id)
         .eq('is_active', true)
-        .single()
+        .order('updated_at', { ascending: false })
+        .order('joined_at', { ascending: false })
+        .limit(1);
 
       if (error) {
-        console.error('Erro ao buscar empresa do usuário:', error)
-        return null
+        console.error('Erro ao buscar empresa do usuário:', error);
+        return null;
       }
 
-      return data?.company_id || null
+      const first = Array.isArray(data) ? data[0] : null;
+      if (first?.company_id) {
+        return first.company_id;
+      }
+
+      // Fallback: qualquer vínculo do usuário (mesmo inativo), pegando o mais recente
+      const { data: fallback, error: fallbackError } = await supabase
+        .from('user_companies')
+        .select('company_id, updated_at, joined_at')
+        .eq('user_id', user.id)
+        .order('updated_at', { ascending: false })
+        .order('joined_at', { ascending: false })
+        .limit(1);
+
+      if (fallbackError) {
+        console.error('Erro ao buscar fallback de empresa do usuário:', fallbackError);
+        return null;
+      }
+
+      return Array.isArray(fallback) && fallback[0]?.company_id ? fallback[0].company_id : null;
     } catch (error) {
-      console.error('Erro ao obter companyId:', error)
-      return null
+      console.error('Erro ao obter companyId:', error);
+      return null;
     }
   }
 
@@ -193,6 +215,11 @@ class ProductService {
           manufacturers (
             id,
             name
+          ),
+          product_translations (
+            language,
+            name,
+            description
           )
         `, { count: 'exact' })
         .eq('company_id', companyId);
@@ -233,13 +260,58 @@ class ProductService {
         manufacturer: product.manufacturers ? {
           id: product.manufacturers.id,
           name: product.manufacturers.name
-        } : undefined
+        } : undefined,
+        translations: product.product_translations || []
       }));
 
       return { products, error: null, count: count || 0 };
     } catch (error) {
       console.error('Erro ao buscar produtos:', error);
       return { products: [], error, count: 0 };
+    }
+  }
+
+  // Obter produto público por ID (sem company_id)
+  async getPublicProductById(productId: string): Promise<{ product: ProductWithTranslations | null, error: any }> {
+    try {
+      const { data: product, error } = await supabase
+        .from('products')
+        .select(`
+          *,
+          companies (*),
+          manufacturers (
+            id,
+            name,
+            website,
+            logo_url
+          ),
+          product_translations (
+            language,
+            name,
+            description
+          )
+        `)
+        .eq('id', productId)
+        .eq('is_active', true)
+        .single();
+
+      if (error) {
+        return { product: null, error };
+      }
+
+      const productWithTranslations: ProductWithTranslations = {
+        ...product,
+        manufacturer: product.manufacturers ? {
+          id: product.manufacturers.id,
+          name: product.manufacturers.name
+        } : undefined,
+        translations: product.product_translations || []
+      };
+
+      return { product: productWithTranslations, error: null };
+    } catch (error) {
+      console.error('Erro ao buscar produto público:', error);
+      return { product: null, error };
     }
   }
 
@@ -523,6 +595,20 @@ class ProductService {
       return { categories, error: null };
     } catch (error) {
       console.error('Erro ao buscar categorias:', error);
+      return { categories: [], error };
+    }
+  }
+
+  // Obter categorias da empresa do usuário autenticado
+  async getCurrentCompanyCategories(): Promise<{ categories: string[], error: any }> {
+    try {
+      const companyId = await this.getUserCompanyId();
+      if (!companyId) {
+        throw new Error('Empresa não encontrada para o usuário');
+      }
+      return await this.getCompanyCategories(companyId);
+    } catch (error) {
+      console.error('Erro ao buscar categorias da empresa atual:', error);
       return { categories: [], error };
     }
   }

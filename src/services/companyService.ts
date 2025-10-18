@@ -47,8 +47,7 @@ class CompanyService {
           address: data.address,
           logo_url: data.logoUrl,
           plan: data.plan || 'free',
-          status: 'active',
-          is_active: true
+          status: 'active'
         })
         .select()
         .single()
@@ -63,7 +62,8 @@ class CompanyService {
         .insert({
           user_id: userId,
           company_id: company.id,
-          role: 'owner'
+          role: 'owner',
+          is_active: true
         })
 
       if (relationError) {
@@ -76,6 +76,44 @@ class CompanyService {
     } catch (error) {
       console.error('Erro ao criar empresa:', error)
       return { company: null, error }
+    }
+  }
+
+  // Obter empresa ativa atual do usuário
+  async getCurrentUserCompany(userId: string): Promise<{ company: CompanyWithRole | null, error: any }> {
+    try {
+      const { data, error } = await supabase
+        .from('user_companies')
+        .select(`
+          role,
+          is_active,
+          companies (*)
+        `)
+        .eq('user_id', userId)
+        .eq('is_active', true)
+        .order('updated_at', { ascending: false })
+        .order('joined_at', { ascending: false })
+        .limit(1)
+
+      if (error) {
+        return { company: null, error }
+      }
+
+      const record = Array.isArray(data) ? data[0] : null
+      if (!record || !record.companies) {
+        return { company: null, error: null }
+      }
+
+      const company = record.companies as unknown as Company
+      const companyWithRole: CompanyWithRole = {
+        ...company,
+        userRole: (record.role as 'owner' | 'admin' | 'member') || 'member'
+      }
+
+      return { company: companyWithRole, error: null }
+    } catch (err) {
+      console.error('Erro ao obter empresa atual do usuário:', err)
+      return { company: null, error: err }
     }
   }
 

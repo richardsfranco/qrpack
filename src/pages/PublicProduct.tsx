@@ -34,7 +34,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { useLocalizedText } from '@/hooks/useLocalizedText';
 import { LocalizedText, Product } from '@/types/product';
-import { products } from '@/data/products';
+import { productService, ProductWithTranslations } from '@/services/productService';
 import { LoadingComponent } from '@/components/common/LoadingComponent';
 import { ErrorDisplay } from '@/components/common/ErrorDisplay';
 
@@ -58,191 +58,250 @@ export default function PublicProduct() {
   // Detectar se é usuário da empresa
   const [isCompanyUser, setIsCompanyUser] = useState(false);
   
-  // Função para simular carregamento de dados com possibilidade de erro
+  // Helpers de mapeamento (DB -> UI)
+  const toLocalized = (value?: string): LocalizedText => ({
+    pt: value || '',
+    en: value || '',
+    es: value || ''
+  });
+
+  const stringifyAddress = (addr?: any): string => {
+    if (!addr) return '';
+    if (typeof addr === 'string') return addr;
+    try {
+      const parts = [
+        addr.street,
+        addr.number,
+        addr.district,
+        addr.city,
+        addr.state,
+        addr.zip,
+        addr.country
+      ].filter(Boolean);
+      if (parts.length) return parts.join(', ');
+      return JSON.stringify(addr);
+    } catch {
+      return '';
+    }
+  };
+
+  const normalizeUrl = (url?: string): string => {
+    if (!url) return '';
+    const u = url.trim();
+    if (!u) return '';
+    if (/^https?:\/\//i.test(u)) return u;
+    if (u.includes('@')) return `mailto:${u}`;
+    if (/^\+?[0-9\s-()]{6,}$/.test(u)) return `tel:${u.replace(/\s+/g, '')}`;
+    return `https://${u}`;
+  };
+   
+   const mapToUIProduct = (p: ProductWithTranslations): Product => {
+    const getTrans = (lang: 'pt' | 'en' | 'es', field: 'name' | 'description') =>
+      p.translations?.find(t => t.language === lang)?.[field] || null;
+
+    const namePT = getTrans('pt', 'name') || (p as any).name || '';
+    const nameEN = getTrans('en', 'name') || namePT;
+    const nameES = getTrans('es', 'name') || namePT;
+
+    const descPT = getTrans('pt', 'description') || (p as any).description || '';
+    const descEN = getTrans('en', 'description') || descPT;
+    const descES = getTrans('es', 'description') || descPT;
+
+    const weightStr = (p as any).weight ? `${(p as any).weight}g` : '';
+    const images = Array.isArray((p as any).images) ? (p as any).images : [];
+
+    const manuf = (p as any).manufacturers || null;
+    const comp = (p as any).companies || null;
+    const website = (manuf?.website || comp?.website || '') as string;
+    const logo = (manuf?.logo_url || comp?.logo_url || undefined) as string | undefined;
+
+    const addressText = stringifyAddress(comp?.address);
+    const contact = {
+      email: comp?.email || undefined,
+      phone: comp?.phone || undefined
+    };
+
+    return {
+      id: (p as any).id,
+      name: { pt: namePT, en: nameEN, es: nameES },
+      description: { pt: descPT, en: descEN, es: descES },
+      sku: (p as any).sku || undefined,
+      barcode: (p as any).barcode || undefined,
+      category: (p as any).category || 'Produto',
+      subcategory: (p as any).subcategory || undefined,
+      weight: (p as any).weight || undefined,
+      dimensions: undefined,
+      images,
+      videos: Array.isArray((p as any).videos) ? (p as any).videos : [],
+      documents: Array.isArray((p as any).documents) ? (p as any).documents : [],
+      productImage: images.length > 0 ? images[0] : undefined,
+      descriptionImage: undefined,
+      netWeight: toLocalized(weightStr),
+      nutritionalInfo: toLocalized(''),
+      ingredients: toLocalized(''),
+      allergens: toLocalized(''),
+      warningText: toLocalized(''),
+      recipe: undefined,
+      assemblySteps: [],
+      manufacturer: {
+        name: toLocalized((p.manufacturer?.name || manuf?.name || comp?.name || '') as string),
+        address: toLocalized(addressText),
+        website: toLocalized(website),
+        logo,
+        isCompanyData: true,
+        socialMedia: undefined,
+        contact
+      },
+      metadata: (p as any).metadata || undefined,
+      createdAt: (p as any).created_at ? new Date((p as any).created_at) : undefined,
+      updatedAt: (p as any).updated_at ? new Date((p as any).updated_at) : undefined
+    };
+  }
+  
+  // Carregar dados reais do Supabase
   const loadProductData = useCallback(async (productId: string) => {
     try {
       setLoading(true);
       setError(null);
-      
-      // Simular delay de rede
-      await new Promise(resolve => setTimeout(resolve, 500));
-      
-      const foundProduct = products.find(p => p.id === productId);
-
-      if (foundProduct) {
-        setProduct(foundProduct);
-      } else {
-        throw new Error('PRODUCT_NOT_FOUND');
+      const { product: dbProduct, error } = await productService.getPublicProductById(productId);
+      if (error) {
+        const msg = typeof error === 'object' && (error as any)?.message ? (error as any).message : String(error);
+        const networkLike = /fetch|network|timeout/i.test(msg);
+        setError(networkLike ? {
+          type: 'network',
+          message: t('common:networkError'),
+          details: t('common:networkErrorDetails'),
+          suggestions: [t('common:checkConnection'), t('common:tryAgainLater'), t('common:tryWifi')]
+        } : {
+          type: 'server',
+          message: t('common:serverError'),
+          details: t('common:serverErrorDetails'),
+          suggestions: [t('common:tryAgainMinutes'), t('common:contactSupport'), t('common:checkStatusPage')]
+        });
+        setLoading(false);
+        return;
       }
-      
-      // Se chegou até aqui, carregamento foi bem-sucedido
+      if (!dbProduct) {
+        setError({
+          type: 'not_found',
+          message: t('common:productNotFound'),
+          details: `${t('common:productNotFoundDetails')} ID: "${productId}".`,
+          suggestions: [t('common:checkQRCode'), t('common:confirmProductActive'), t('common:contactManufacturer')]
+        });
+        setLoading(false);
+        return;
+      }
+      const uiProduct = mapToUIProduct(dbProduct);
+      setProduct(uiProduct);
       setLoading(false);
     } catch (err: unknown) {
       setLoading(false);
-      
-      const errorType = err instanceof Error ? err.message : 'UNKNOWN_ERROR';
-      switch (errorType) {
-        case 'PRODUCT_NOT_FOUND':
-          setError({
-            type: 'not_found',
-            message: t('common:productNotFound'),
-            details: `${t('common:productNotFoundDetails')} ID: "${productId}".`,
-            suggestions: [
-              t('common:checkQRCode'),
-              t('common:confirmProductActive'),
-              t('common:contactManufacturer')
-            ]
-          });
-          break;
-        case 'NETWORK_ERROR':
-          setError({
-            type: 'network',
-            message: t('common:networkError'),
-            details: t('common:networkErrorDetails'),
-            suggestions: [
-              t('common:checkConnection'),
-              t('common:tryAgainLater'),
-              t('common:tryWifi')
-            ]
-          });
-          break;
-        case 'SERVER_ERROR':
-          setError({
-            type: 'server',
-            message: t('common:serverError'),
-            details: t('common:serverErrorDetails'),
-            suggestions: [
-              t('common:tryAgainMinutes'),
-              t('common:contactSupport'),
-              t('common:checkStatusPage')
-            ]
-          });
-          break;
-        case 'DATA_CORRUPTION':
-          setError({
-            type: 'data_corruption',
-            message: t('common:dataCorruption'),
-            details: t('common:dataCorruptionDetails'),
-            suggestions: [
-              t('common:contactManufacturerReport'),
-              t('common:reportProblem'),
-              t('common:scanQRAgain')
-            ]
-          });
-          break;
-        default:
-          setError({
-            type: 'unknown',
-            message: t('common:unexpectedError'),
-            details: t('common:unexpectedErrorDetails'),
-            suggestions: [
-              t('common:reloadPageSuggestion'),
-              t('common:checkConnection'),
-              t('common:contactSupport')
-            ]
-          });
-      }
+      setError({
+        type: 'unknown',
+        message: t('common:unknownError'),
+        details: t('common:unknownErrorDetails'),
+        suggestions: [t('common:tryAgainLater'), t('common:contactSupport'), t('common:checkStatusPage')]
+      });
     }
-  }, [t]);
-
+  }, [t]);  
   useEffect(() => {
-    if (id) {
-      loadProductData(id);
-    }
+  if (id) {
+  loadProductData(id);
+  }
   }, [id, loadProductData]);
 
   useEffect(() => {
-    // Verificar se é usuário da empresa baseado em:
-    // 1. Parâmetro na URL
-    // 2. Referrer interno
-    // 3. localStorage (simulando sessão)
-    const urlParams = new URLSearchParams(location.search);
-    const isPreview = urlParams.get('preview') === 'true';
-    const hasCompanySession = localStorage.getItem('companySession') === 'true';
-    const isInternalReferrer = document.referrer.includes(window.location.origin);
-    
-    setIsCompanyUser(isPreview || hasCompanySession || isInternalReferrer);
+  // Verificar se é usuário da empresa baseado em:
+  // 1. Parâmetro na URL
+  // 2. Referrer interno
+  // 3. localStorage (simulando sessão)
+  const urlParams = new URLSearchParams(location.search);
+  const isPreview = urlParams.get('preview') === 'true';
+  const hasCompanySession = localStorage.getItem('companySession') === 'true';
+  const isInternalReferrer = document.referrer.includes(window.location.origin);
+  
+  setIsCompanyUser(isPreview || hasCompanySession || isInternalReferrer);
   }, [location]);
 
   // Detect browser language
   useEffect(() => {
-    const browserLang = navigator.language.substring(0, 2);
-    if (['pt', 'en', 'es'].includes(browserLang)) {
-      i18n.changeLanguage(browserLang);
-    }
+  const browserLang = navigator.language.substring(0, 2);
+  if (['pt', 'en', 'es'].includes(browserLang)) {
+  i18n.changeLanguage(browserLang);
+  }
   }, [i18n]);
 
   const handleGoBack = () => {
-    // Se veio de uma página interna, volta para ela
-    if (document.referrer.includes(window.location.origin)) {
-      navigate(-1);
-    } else {
-      // Senão, vai para o dashboard
-      navigate('/dashboard');
-    }
+  // Se veio de uma página interna, volta para ela
+  if (document.referrer.includes(window.location.origin)) {
+  navigate(-1);
+  } else {
+  // Senão, vai para o dashboard
+  navigate('/dashboard');
+  }
   };
   
   if (loading) {
-    return <LoadingComponent />;
+  return <LoadingComponent />;
   }
 
   if (error) {
-    return <ErrorDisplay error={error} onRetry={() => id && loadProductData(id)} />;
+  return <ErrorDisplay error={error} onRetry={() => id && loadProductData(id)} />;
   }
 
   if (!product) {
-    return (
-      <ErrorDisplay 
-        error={{
-          type: 'not_found',
-          message: 'productNotFound',
-          details: `productNotLoaded`,
-          suggestions: [
-            'checkQRCode',
-            'reloadPage',
-          ]
-        }} 
-        onRetry={() => id && loadProductData(id)} 
-      />
-    );
+  return (
+  <ErrorDisplay 
+    error={{
+      type: 'not_found',
+      message: 'productNotFound',
+      details: `productNotLoaded`,
+      suggestions: [
+        'checkQRCode',
+        'reloadPage',
+      ]
+    }} 
+    onRetry={() => id && loadProductData(id)} 
+  />
+  );
   }
 
   const currentLanguage = i18n.language as keyof LocalizedText;
   
   const handleShare = async () => {
-    if (navigator.share) {
-      navigator.share({
-        title: getLocalizedText(product.name),
-        url: window.location.href,
-      });
-    } else {
-      navigator.clipboard.writeText(window.location.href);
-      toast({
-        title: t('common:linkCopied'),
-        description: t('common:linkCopiedToClipboard'),
-      });
-    }
+  if (navigator.share) {
+  navigator.share({
+    title: getLocalizedText(product.name),
+    url: window.location.href,
+  });
+  } else {
+  navigator.clipboard.writeText(window.location.href);
+  toast({
+    title: t('common:linkCopied'),
+    description: t('common:linkCopiedToClipboard'),
+  });
+  }
   };
   
   const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1
-      }
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1
     }
+  }
   };
   
   const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.5
-      }
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.5
     }
+  }
   };
   
   return (
@@ -514,24 +573,28 @@ export default function PublicProduct() {
 
                     {/* Informações de Contato */}
                     <div className="space-y-2">
-                      <div className="flex items-start space-x-2">
-                        <MapPin className="h-4 w-4 text-primary mt-0.5" />
-                        <p className="text-muted-foreground text-xs">
-                          {getLocalizedText(product.manufacturer.address)}
-                        </p>
-                      </div>
+                      {getLocalizedText(product.manufacturer.address) && (
+                        <div className="flex items-start space-x-2">
+                          <MapPin className="h-4 w-4 text-primary mt-0.5" />
+                          <p className="text-muted-foreground text-xs">
+                            {getLocalizedText(product.manufacturer.address)}
+                          </p>
+                        </div>
+                      )}
                       
-                      <div className="flex items-start space-x-2">
-                        <LinkIcon className="h-4 w-4 text-primary mt-0.5" />
-                        <a 
-                          href={`https://${getLocalizedText(product.manufacturer.website)}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-primary hover:underline text-xs"
-                        >
-                          {getLocalizedText(product.manufacturer.website)}
-                        </a>
-                      </div>
+                      {(getLocalizedText(product.manufacturer.website) || product.manufacturer.contact?.email || product.manufacturer.contact?.phone) && (
+                        <div className="flex items-start space-x-2">
+                          <LinkIcon className="h-4 w-4 text-primary mt-0.5" />
+                          <a 
+                            href={normalizeUrl(getLocalizedText(product.manufacturer.website) || product.manufacturer.contact?.email || product.manufacturer.contact?.phone)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-primary hover:underline text-xs"
+                          >
+                            {getLocalizedText(product.manufacturer.website) || product.manufacturer.contact?.email || product.manufacturer.contact?.phone}
+                          </a>
+                        </div>
+                      )}
                     </div>
 
                     {/* Redes Sociais */}

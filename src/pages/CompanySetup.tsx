@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Package, Check } from 'lucide-react';
@@ -17,12 +17,16 @@ import { AddressTab } from '@/components/company-setup/AddressTab';
 import { ContactsTab } from '@/components/company-setup/ContactsTab';
 import { SocialMediaTab } from '@/components/company-setup/SocialMediaTab';
 import { PlanTab } from '@/components/company-setup/PlanTab';
+import { useAuth } from '@/contexts/AuthContext';
+import { companyService } from '@/services/companyService';
 
 export default function CompanySetup() {
   const { t } = useTranslation(['companySetup', 'common']);
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { user } = useAuth();
   const [loading, setLoading] = useState(false);
+  const [existingCompanyId, setExistingCompanyId] = useState<string | null>(null);
 
   const [formData, setFormData] = useState({
     name: '',
@@ -79,6 +83,48 @@ export default function CompanySetup() {
     return requiredFields.every(field => formData[field as keyof typeof formData]);
   };
 
+  useEffect(() => {
+    const loadExisting = async () => {
+      if (!user?.id) return;
+      try {
+        const { company, error } = await companyService.getCurrentUserCompany(user.id);
+        if (error) {
+          console.error('Erro ao carregar empresa atual:', error);
+          return;
+        }
+        if (company) {
+          const uiPlanMap = {
+            free: 'starter',
+            basic: 'basic',
+            premium: 'pro',
+            enterprise: 'enterprise',
+          } as const;
+
+          setExistingCompanyId(company.id);
+          setFormData(prev => ({
+            ...prev,
+            name: company.name || '',
+            taxId: company.tax_id || '',
+            logo: company.logo_url || '',
+            website: company.website || '',
+            contactEmail: company.email || '',
+            zipCode: company.address?.zipCode || '',
+            street: company.address?.street || '',
+            number: company.address?.number || '',
+            complement: company.address?.complement || '',
+            city: company.address?.city || '',
+            state: company.address?.state || '',
+            country: company.address?.country || prev.country,
+            plan: uiPlanMap[(company.plan as 'free'|'basic'|'premium'|'enterprise') || 'free']
+          }));
+        }
+      } catch (err) {
+        console.error('Erro ao pré-carregar empresa:', err);
+      }
+    };
+    loadExisting();
+  }, [user?.id]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -93,14 +139,107 @@ export default function CompanySetup() {
 
     setLoading(true);
 
-    setTimeout(() => {
+    try {
+      if (!user?.id) {
+        toast({
+          title: t('common:error'),
+          description: t('common:unauthenticated'),
+          variant: 'destructive'
+        });
+        setLoading(false);
+        return;
+      }
+
+      const planMap = {
+        starter: 'free',
+        basic: 'basic',
+        pro: 'premium',
+        enterprise: 'enterprise'
+      } as const;
+
+      const dbPlan = planMap[formData.plan as keyof typeof planMap] || 'free';
+
+      const payload = {
+        name: formData.name,
+        taxId: formData.taxId.replace(/\D/g, ''),
+        email: formData.contactEmail,
+        phone: undefined,
+        website: formData.website,
+        address: {
+          street: formData.street,
+          number: formData.number,
+          complement: formData.complement,
+          city: formData.city,
+          state: formData.state,
+          country: formData.country,
+          zipCode: formData.zipCode,
+        },
+        logoUrl: formData.logo || undefined,
+        plan: dbPlan
+      };
+
+      if (existingCompanyId) {
+        const { company: updated, error: updateError } = await companyService.updateCompany(existingCompanyId, user.id, payload);
+        if (updateError || !updated) {
+          throw new Error(updateError?.message || t('common:serverError'));
+        }
+        toast({ title: t('common:success'), description: t('common:saved') });
+        setFormData(prev => ({
+          ...prev,
+          name: updated.name || prev.name,
+          taxId: updated.tax_id || prev.taxId,
+          logo: updated.logo_url || prev.logo,
+          website: updated.website || prev.website,
+          contactEmail: updated.email || prev.contactEmail,
+          zipCode: updated.address?.zipCode || prev.zipCode,
+          street: updated.address?.street || prev.street,
+          number: updated.address?.number || prev.number,
+          complement: updated.address?.complement || prev.complement,
+          city: updated.address?.city || prev.city,
+          state: updated.address?.state || prev.state,
+          country: updated.address?.country || prev.country,
+          plan: formData.plan
+        }));
+      } else {
+        const { company, error } = await companyService.createCompany(user.id, payload);
+        if (error || !company) {
+          throw new Error(error?.message || t('common:serverError'));
+        }
+        // Preenche o formulário com a empresa criada
+        setExistingCompanyId(company.id);
+        setFormData(prev => ({
+          ...prev,
+          name: company.name || prev.name,
+          taxId: company.tax_id || prev.taxId,
+          logo: company.logo_url || prev.logo,
+          website: company.website || prev.website,
+          contactEmail: company.email || prev.contactEmail,
+          zipCode: company.address?.zipCode || prev.zipCode,
+          street: company.address?.street || prev.street,
+          number: company.address?.number || prev.number,
+          complement: company.address?.complement || prev.complement,
+          city: company.address?.city || prev.city,
+          state: company.address?.state || prev.state,
+          country: company.address?.country || prev.country,
+          plan: formData.plan
+        }));
+
+        toast({
+          title: t('companySetup:companyRegistered'),
+          description: t('companySetup:welcomeToDashboard'),
+        });
+        navigate('/dashboard');
+      }
+    } catch (err: any) {
+      console.error('Erro ao cadastrar/atualizar empresa:', err);
       toast({
-        title: t('companySetup:companyRegistered'),
-        description: t('companySetup:welcomeToDashboard'),
+        title: t('common:error'),
+        description: err?.message || t('common:serverError'),
+        variant: 'destructive'
       });
-      navigate('/dashboard');
+    } finally {
       setLoading(false);
-    }, 1500);
+    }
   };
 
   return (

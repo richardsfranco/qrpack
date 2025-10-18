@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, Navigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Package, Mail, Lock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -15,7 +15,7 @@ export default function Login() {
   const { t } = useTranslation(['login', 'common']);
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { login } = useAuth();
+  const { login, isAuthenticated, loading: authLoading } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -36,11 +36,12 @@ export default function Login() {
     
     try {
       await login(email, password);
+
       toast({
         title: t('login:signInSuccess'),
         description: t('login:welcomeBack'),
       });
-      navigate('/dashboard');
+      // Rely on isAuthenticated && !authLoading Navigate to redirect
     } catch (error: any) {
       console.error('Erro no login:', error);
       toast({
@@ -53,6 +54,10 @@ export default function Login() {
     }
   };
   
+  // Se já estiver autenticado e auth finalizou, redireciona para o dashboard
+  if (isAuthenticated && !authLoading) {
+    return <Navigate to="/dashboard" replace />;
+  }
   return (
     <div className="min-h-screen bg-gradient-subtle flex items-center justify-center p-4">
       <motion.div
@@ -89,6 +94,7 @@ export default function Login() {
                   onChange={(e) => setEmail(e.target.value)}
                   className="pl-10"
                   required
+                  disabled={loading}
                 />
               </div>
             </div>
@@ -105,6 +111,7 @@ export default function Login() {
                   onChange={(e) => setPassword(e.target.value)}
                   className="pl-10"
                   required
+                  disabled={loading}
                 />
               </div>
             </div>

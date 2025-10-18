@@ -21,8 +21,8 @@ export default function AdminLogin() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
 
-  // Redirecionar se já estiver autenticado
-  if (isAuthenticated) {
+  // Redirecionar se já estiver autenticado E não estiver carregando
+  if (isAuthenticated && !loading) {
     return <Navigate to="/admin" replace />;
   }
 

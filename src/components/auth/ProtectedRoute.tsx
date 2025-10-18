@@ -11,12 +11,14 @@ interface ProtectedRouteProps {
     resource: string;
     action: string;
   };
+  redirectTo?: string;
 }
 
 export function ProtectedRoute({ 
   children, 
   requiredRole, 
-  requiredPermission 
+  requiredPermission,
+  redirectTo = '/admin/login',
 }: ProtectedRouteProps) {
   const { isAuthenticated, user, checkPermission, loading } = useAuth();
 
@@ -29,7 +31,7 @@ export function ProtectedRoute({
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/admin/login" replace />;
+    return <Navigate to={redirectTo} replace />;
   }
 
   // Verificar role necessário
