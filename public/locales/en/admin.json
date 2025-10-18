@@ -67,5 +67,40 @@
   "userActivated": "User activated",
   "userDeactivated": "User deactivated",
   "confirmDeleteUser": "Are you sure you want to delete this user?",
-  "userDeleted": "User deleted"
+  "userDeleted": "User deleted",
+  "createUser": {
+    "title": "Create user",
+    "description": "Fill in the details to create a real system user",
+    "fullName": "Full name",
+    "companyName": "Company",
+    "email": "Email",
+    "password": "Password",
+    "confirmPassword": "Confirm password",
+    "accessProfile": "Access profile",
+    "plan": "Plan",
+    "placeholderFullName": "Full name",
+    "placeholderCompany": "Company name",
+    "placeholderEmail": "email@company.com",
+    "placeholderPassword": "••••••••",
+    "placeholderConfirmPassword": "Repeat password",
+    "selectRole": "Select a profile",
+    "selectPlan": "Select a plan",
+    "submit": "Create user",
+    "submitting": "Creating user...",
+    "successTitle": "User created",
+    "successDescription": "The user was created successfully",
+    "errorTitle": "Failed to create user",
+    "invalidEmail": "Invalid email",
+    "shortPassword": "Password must be at least 8 characters",
+    "passwordMismatch": "Passwords do not match",
+    "requiredCompany": "Company is required",
+    "requiredName": "Name is required",
+    "requiredRole": "Access profile is required",
+    "roles": {
+      "user": "User",
+      "support": "Support",
+      "admin": "Admin",
+      "super_admin": "Super Admin"
+    }
+  }
 }

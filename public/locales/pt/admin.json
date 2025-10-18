@@ -67,5 +67,40 @@
   "userActivated": "Usuário ativado",
   "userDeactivated": "Usuário desativado",
   "confirmDeleteUser": "Tem certeza que deseja excluir este usuário?",
-  "userDeleted": "Usuário excluído"
+  "userDeleted": "Usuário excluído",
+  "createUser": {
+    "title": "Criar usuário",
+    "description": "Preencha os dados para criar um usuário real no sistema",
+    "fullName": "Nome completo",
+    "companyName": "Empresa",
+    "email": "Email",
+    "password": "Senha",
+    "confirmPassword": "Confirmar senha",
+    "accessProfile": "Perfil de acesso",
+    "plan": "Plano",
+    "placeholderFullName": "Nome completo",
+    "placeholderCompany": "Nome da empresa",
+    "placeholderEmail": "email@empresa.com",
+    "placeholderPassword": "••••••••",
+    "placeholderConfirmPassword": "Repita a senha",
+    "selectRole": "Selecione o perfil",
+    "selectPlan": "Selecione o plano",
+    "submit": "Criar usuário",
+    "submitting": "Criando usuário...",
+    "successTitle": "Usuário criado",
+    "successDescription": "O usuário foi criado com sucesso",
+    "errorTitle": "Falha ao criar usuário",
+    "invalidEmail": "Email inválido",
+    "shortPassword": "A senha deve ter pelo menos 8 caracteres",
+    "passwordMismatch": "As senhas não coincidem",
+    "requiredCompany": "Empresa é obrigatória",
+    "requiredName": "Nome é obrigatório",
+    "requiredRole": "Perfil de acesso é obrigatório",
+    "roles": {
+      "user": "Usuário",
+      "support": "Suporte",
+      "admin": "Administrador",
+      "super_admin": "Super Admin"
+    }
+  }
 }

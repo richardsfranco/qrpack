@@ -10,7 +10,8 @@ export type TranslationNamespace =
   | 'companySetup'
   | 'productList'
   | 'dashboard'
-  | 'productDetail';
+  | 'productDetail'
+  | 'admin';
 
 export type SupportedLanguage = 'pt' | 'en' | 'es';
 
@@ -28,6 +29,7 @@ export interface LanguageResources {
   productList: TranslationResource;
   dashboard: TranslationResource;
   productDetail: TranslationResource;
+  admin: TranslationResource;
 }
 
 export interface AllTranslations {
@@ -46,6 +48,7 @@ export const NAMESPACES: readonly TranslationNamespace[] = [
   'productList',
   'dashboard',
   'productDetail',
+  'admin',
 ] as const;
 
 export const LANGUAGES: readonly SupportedLanguage[] = ['pt', 'en', 'es'] as const;

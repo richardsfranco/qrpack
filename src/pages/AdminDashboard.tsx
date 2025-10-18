@@ -26,6 +26,7 @@ import { UserManagementTable } from '@/components/admin/UserManagementTable';
 import { QRConfigManager } from '@/components/admin/QRConfigManager';
 import { ActivityLogTable } from '@/components/admin/ActivityLogTable';
 import { PlanDistributionChart } from '@/components/admin/PlanDistributionChart';
+import { AddUserForm } from '@/components/admin/AddUserForm';
 
 export default function AdminDashboard() {
   const { t } = useTranslation();
@@ -105,6 +106,10 @@ export default function AdminDashboard() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleUserAdded = (u: UserManagement) => {
+    setUsers((prev) => [u, ...prev]);
   };
 
   if (loading) {
@@ -206,7 +211,10 @@ export default function AdminDashboard() {
 
           {/* Users Tab */}
           <TabsContent value="users">
-            <UserManagementTable users={users} onRefresh={loadAdminData} />
+            <div className="space-y-6">
+              <AddUserForm onAdd={handleUserAdded} />
+              <UserManagementTable users={users} onRefresh={loadAdminData} />
+            </div>
           </TabsContent>
 
           {/* QR Config Tab */}

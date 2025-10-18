@@ -205,7 +205,7 @@ class AdminService {
   }
 
   // Create real user via backend API
-  async createUser(payload: { email: string; password: string; name: string; companyName?: string; plan?: 'starter' | 'basic' | 'pro' | 'enterprise'; }) {
+  async createUser(payload: { email: string; password: string; name: string; companyName?: string; plan?: 'starter' | 'basic' | 'pro' | 'enterprise'; role?: 'user' | 'support' | 'admin' | 'super_admin'; }) {
     const res = await fetch(`${this.baseUrl}/admin/users`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

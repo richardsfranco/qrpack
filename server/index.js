@@ -41,11 +41,14 @@ app.get('/api/health', (_req, res) => {
 // Create user endpoint
 app.post('/api/admin/users', async (req, res) => {
   try {
-    const { email, password, name, companyName, plan } = req.body || {};
+    const { email, password, name, companyName, plan, role } = req.body || {};
 
     if (!email || !password || !name) {
       return res.status(400).json({ error: 'email, password e name são obrigatórios' });
     }
+
+    const allowedRoles = ['user', 'support', 'admin', 'super_admin'];
+    const finalRole = allowedRoles.includes(role) ? role : 'user';
 
     const now = new Date().toISOString();
 
@@ -56,7 +59,7 @@ app.post('/api/admin/users', async (req, res) => {
         email,
         password,
         email_confirm: true,
-        user_metadata: { name },
+        user_metadata: { name, companyName: companyName || '', role: finalRole },
       });
       if (createError) {
         return res.status(createError.status || 500).json({ error: createError.message || 'Erro ao criar usuário' });
@@ -68,7 +71,7 @@ app.post('/api/admin/users', async (req, res) => {
         email,
         password,
         options: {
-          data: { name },
+          data: { name, companyName: companyName || '', role: finalRole },
         },
       });
       if (signupError) {
@@ -88,7 +91,7 @@ app.post('/api/admin/users', async (req, res) => {
         id: authUser.id,
         email,
         name,
-        role: 'user',
+        role: finalRole,
         language: 'pt',
         is_active: true,
         email_verified: !!hasServiceRole,
@@ -113,6 +116,7 @@ app.post('/api/admin/users', async (req, res) => {
       email,
       companyName: companyName || '',
       plan: plan || 'starter',
+      role: finalRole,
       status: 'active',
       productsCount: 0,
       qrCodesCount: 0,
